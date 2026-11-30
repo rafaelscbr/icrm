@@ -4,7 +4,7 @@ import { CalendarX, CheckCircle2 } from 'lucide-react'
 import type { LeadFunnelStage, LeadPause } from '../../../types'
 import { Grafico, eixoCategoria, eixoValor } from '../../../components/charts/Grafico'
 import type { CoresGrafico } from '../../../components/charts/Grafico'
-import { ETAPAS_FUNIL, fraseDoCorretor, rotuloDia } from '../../leads/dashboardLeads'
+import { ETAPAS_FUNIL, fraseDoCorretor } from '../../leads/dashboardLeads'
 import { posicaoNoDia, textoDeMinutos } from '../../leads/monitorLeads'
 import { NumeroVivo } from '../../leads/PainelMonitor'
 import { horaDaVolta } from '../../../lib/pausaLeads'
@@ -477,7 +477,19 @@ export function mediaSemHoje(serie: { n: number }[]): number | null {
   return fechados.reduce((s, p) => s + p.n, 0) / fechados.length
 }
 
-/** Leads que chegaram em cada um dos últimos 30 dias; hoje é a barra dourada. */
+/** Dia da semana de uma data AAAA-MM-DD, lida no fuso local (new Date('AAAA-MM-DD') seria UTC). */
+function diaDaSemana(data: string): number {
+  const [y, m, d] = data.split('-').map(Number)
+  return new Date(y, m - 1, d).getDay()
+}
+const INICIAL_DO_DIA = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S']
+const NOME_DO_DIA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado']
+
+/**
+ * Leads que chegaram em cada um dos últimos 30 dias; hoje é a barra dourada.
+ * 30/11/2026: embaixo de cada barra, a inicial do dia da semana (S T Q Q S S D)
+ * — o ritmo da semana fica à vista; a data aparece ao passar o mouse.
+ */
 export function ChegadaDeLeads({ serie }: { serie: { data: string; n: number }[] }) {
   const [ref, altura] = useAltura<HTMLDivElement>()
   const media = mediaSemHoje(serie)
@@ -492,10 +504,20 @@ export function ChegadaDeLeads({ serie }: { serie: { data: string; n: number }[]
         formatter: (ps: Array<{ dataIndex: number; value: number }>) => {
           const p = ps[0]; const d = serie[p.dataIndex]
           const [, m, dd] = d.data.split('-')
-          return `${p.dataIndex === ultimo ? 'Hoje' : `${dd}/${m}`} · <b>${p.value}</b> ${p.value === 1 ? 'lead' : 'leads'}`
+          const dia = NOME_DO_DIA[diaDaSemana(d.data)]
+          const quando = p.dataIndex === ultimo ? `Hoje, ${dia}` : `${dia[0].toUpperCase()}${dia.slice(1)}, ${dd}/${m}`
+          return `${quando} · <b>${p.value}</b> ${p.value === 1 ? 'lead' : 'leads'}`
         },
       },
-      xAxis: { ...eixoCategoria(t, serie.map((p, i) => rotuloDia(p.data, i === ultimo))), axisLabel: { color: t.textoFraco, fontSize: 13, interval: 6 } },
+      xAxis: {
+        ...eixoCategoria(t, serie.map(p => INICIAL_DO_DIA[diaDaSemana(p.data)])),
+        axisLabel: {
+          color: t.textoFraco, fontSize: 12, interval: 0,
+          // a inicial de hoje no dourado da barra
+          formatter: (v: string, i: number) => (i === ultimo ? `{hoje|${v}}` : v),
+          rich: { hoje: { color: t.marca, fontWeight: 800, fontSize: 12 } },
+        },
+      },
       yAxis: { ...eixoValor(t, undefined, { minInterval: 1 }), axisLabel: { color: t.textoFraco, fontSize: 13 } },
       series: [{
         name: 'Leads recebidos', type: 'bar', barMaxWidth: 18,
