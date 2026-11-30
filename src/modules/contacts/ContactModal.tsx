@@ -1,7 +1,7 @@
 import { useMemo, useState, useEffect } from 'react'
 import {
   Building2, CheckCircle2, Circle, AlertTriangle, MessageCircle, PhoneCall, ClipboardList,
-  Plus, X, Home, Car, ChevronRight, UserRound,
+  Plus, X, Home, Car, ChevronRight, UserRound, Pencil, Trash2,
 } from 'lucide-react'
 import { FichaPainel, FichaBarraTopo, FichaNome, FichaAgora, FichaNumeros, FichaSecao } from '../../components/shared/Ficha'
 import type { TomFicha } from '../../components/shared/Ficha'
@@ -69,12 +69,16 @@ interface ContactModalProps {
   contact: Contact | undefined
   isOpen: boolean
   onClose: () => void
+  /** editar e excluir no topo da ficha — no celular a linha da lista não tem
+   *  espaço para esses botões (30/11/2026) */
+  onEditar?: (c: Contact) => void
+  onExcluir?: (c: Contact) => void
 }
 
 // Tema das etapas vem da fonte única — mesma cor no kanban, modal e dashboard
 const LEAD_STAGE_CONFIG = STAGE_THEME
 
-export function ContactModal({ contact, isOpen, onClose }: ContactModalProps) {
+export function ContactModal({ contact, isOpen, onClose, onEditar, onExcluir }: ContactModalProps) {
   const { tasks }      = useTasksStore()
   const { sales }      = useSalesStore()
   const { properties } = usePropertiesStore()
@@ -210,7 +214,19 @@ export function ContactModal({ contact, isOpen, onClose }: ContactModalProps) {
               onClose={onClose}
               contexto={<><UserRound size={13} strokeWidth={1.8} aria-hidden />
                 <span className="truncate">{contact.tags.length ? contact.tags.map(t => TAG_LABELS[t]).join(' · ') : 'Contato'}</span></>}
-              acoes={score ? <span className="mr-1"><ScoreBadge size="sm" {...score} /></span> : undefined}
+              acoes={<>
+                {score && <span className="mr-1"><ScoreBadge size="sm" {...score} /></span>}
+                {onEditar && (
+                  <button type="button" onClick={() => onEditar(contact)} className="ficha-icone" aria-label={`Editar ${contact.name}`} title="Editar">
+                    <Pencil size={17} strokeWidth={1.8} aria-hidden />
+                  </button>
+                )}
+                {onExcluir && (
+                  <button type="button" onClick={() => onExcluir(contact)} className="ficha-icone" aria-label={`Excluir ${contact.name}`} title="Excluir">
+                    <Trash2 size={17} strokeWidth={1.8} aria-hidden />
+                  </button>
+                )}
+              </>}
             />
             <FichaNome>{contact.name}</FichaNome>
             <div className="flex items-center gap-x-3 gap-y-1 mt-2 flex-wrap text-[14px]">

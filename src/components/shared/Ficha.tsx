@@ -81,8 +81,9 @@ export function FichaBarraTopo({ contexto, acoes, onClose }: {
   onClose: () => void
 }) {
   return (
-    <div className="flex items-center justify-between gap-2 -mr-2 mb-3">
-      <span className="text-[12.5px] text-t4 flex items-center gap-1.5 min-w-0">{contexto}</span>
+    <div className="flex items-start sm:items-center justify-between gap-2 -mr-2 mb-3">
+      {/* celular: o contexto quebra linha em vez de cortar ("entrou em 28 de …") */}
+      <span className="ficha-contexto pt-3 sm:pt-0 text-[12.5px] leading-snug text-t4 flex items-center gap-1.5 min-w-0">{contexto}</span>
       <div className="flex items-center flex-shrink-0">
         {acoes}
         <button onClick={onClose} className="ficha-icone" aria-label="Fechar">

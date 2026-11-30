@@ -141,8 +141,8 @@ export function LigacoesPage() {
 
                       <button onClick={() => setSelecionada(c.id)}
                         className="flex-1 min-w-0 text-left cursor-pointer focus:outline-none focus-visible:underline">
-                        <p className="text-[14.5px] font-semibold text-t1 truncate">{c.name}</p>
-                        <p className="text-[12.5px] text-t4 truncate mt-0.5">
+                        <p className="text-[14.5px] font-semibold text-t1 break-words sm:truncate">{c.name}</p>
+                        <p className="text-[12.5px] text-t4 break-words sm:truncate mt-0.5">
                           {cfg.label}
                           {c.productName && <> · {c.productName}</>}
                           {' · '}{equipe} {equipe === 1 ? 'corretor' : 'corretores'}

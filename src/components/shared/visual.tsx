@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useBordasDeRolagem } from '../../hooks/useBordasDeRolagem'
 import type { ReactNode } from 'react'
 import { useContagem } from '../../hooks/useContagem'
 import type { LucideIcon } from 'lucide-react'
@@ -173,7 +174,7 @@ export function Numero({ valor, rotulo, nota, tom: _tom, icon: _icon, tamanho = 
                         tracking-tight truncate text-t1`}>
         {exibido}
       </span>
-      {nota && <span className="text-[11px] text-t4 truncate">{nota}</span>}
+      {nota && <span className="text-[11px] text-t4 break-words">{nota}</span>}
     </div>
   )
 }
@@ -271,12 +272,12 @@ export function FaixaNumeros({ itens, className = '' }: {
       {itens.map(i => {
         const corpo = (
           <>
-            <p className="text-[13px] text-t3 truncate">{i.rotulo}</p>
+            <p className="text-[13px] text-t3 break-words leading-snug">{i.rotulo}</p>
             <p className={`font-display font-extrabold tabular-nums leading-tight tracking-[-0.02em] truncate mt-1
                            ${i.destaque ? 'text-[28px] lg:text-[32px]' : 'text-[22px] lg:text-[26px]'} ${i.tom ?? (i.destaque ? 'marinho-ouro' : 'text-t1')}`}>
               {i.valor}
             </p>
-            {i.nota && <p className="text-[12.5px] text-t4 truncate mt-1">{i.nota}</p>}
+            {i.nota && <p className="text-[12.5px] text-t4 break-words leading-snug mt-1">{i.nota}</p>}
           </>
         )
         return i.onClick ? (
@@ -300,8 +301,13 @@ export function Segmentado<T extends string | null>({ opcoes, valor, onChange, r
   onChange: (v: T) => void
   rotulo: string
 }) {
+  // Celular: não quebra o texto dentro da opção ("3\nmeses"); se não couber, a
+  // cápsula rola, com a borda esmaecida, e a escolhida fica à vista.
+  const ref = useRef<HTMLDivElement>(null)
+  useBordasDeRolagem(ref, '[aria-checked="true"]', valor)
   return (
-    <div role="radiogroup" aria-label={rotulo} className="abas-marinho flex items-center gap-0.5 flex-shrink-0">
+    <div ref={ref} role="radiogroup" aria-label={rotulo}
+         className="abas-marinho rola-com-borda relative flex items-center gap-0.5 flex-shrink-0 max-w-full overflow-x-auto rolagem-limpa">
       {opcoes.map(o => {
         const ativo = o.value === valor
         return (
@@ -311,7 +317,7 @@ export function Segmentado<T extends string | null>({ opcoes, valor, onChange, r
             role="radio"
             aria-checked={ativo}
             onClick={() => onChange(o.value)}
-            className={`h-8 px-3.5 rounded-full text-[13px] font-semibold transition-colors cursor-pointer
+            className={`h-10 sm:h-8 px-3.5 rounded-full text-[13px] font-semibold whitespace-nowrap flex-shrink-0 transition-colors cursor-pointer
               focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60
               ${ativo ? 'bg-white shadow-sm' : ''}`}
           >

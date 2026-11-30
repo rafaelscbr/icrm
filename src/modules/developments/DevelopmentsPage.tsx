@@ -132,7 +132,7 @@ function DevelopmentCard({ development: d, onOpen, onEdit, canEdit }: {
           <button
             onClick={onEdit}
             aria-label={`Editar ${d.name}`}
-            className="w-8 h-8 flex items-center justify-center rounded-lg text-t3 hover:bg-surface hover:text-brand-text transition-colors cursor-pointer flex-shrink-0"
+            className="w-10 h-10 sm:w-8 sm:h-8 flex items-center justify-center rounded-lg text-t3 hover:bg-surface hover:text-brand-text transition-colors cursor-pointer flex-shrink-0"
           >
             <Pencil size={13} />
           </button>
@@ -209,7 +209,7 @@ export function DevelopmentsPage() {
 
       {/* KPIs */}
       {developments.length > 0 && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
           {[
             { label: 'Lançamentos ativos', value: developments.filter(d => d.active).length.toString(), sub: 'em carteira', icon: <Rocket size={15} />, color: 'text-brand-text', bg: 'bg-brand-tint' },
             { label: 'Régua confirmada', value: `${developments.filter(d => d.active && d.confirmed).length}/${developments.filter(d => d.active).length}`, sub: 'prontos para qualificar', icon: <CheckCircle2 size={15} />, color: 'text-success', bg: 'bg-success-bg' },
@@ -220,7 +220,7 @@ export function DevelopmentsPage() {
               <div className="flex items-center gap-2 mb-2">
                 <span className={`${kpi.color} ${kpi.bg} w-7 h-7 rounded-[9px] border border-line
                                   flex items-center justify-center shrink-0`}>{kpi.icon}</span>
-                <Rotulo className="truncate">{kpi.label}</Rotulo>
+                <Rotulo className="leading-snug">{kpi.label}</Rotulo>
               </div>
               <p className={`font-heading text-[26px] font-extrabold tabular-nums leading-none
                              tracking-tight text-t1`}>{kpi.value}</p>

@@ -3025,3 +3025,55 @@ button.pulse-pilula:hover { border-color: var(--line-strong); box-shadow: 0 10px
   background: color-mix(in srgb, var(--etapa) 6%, transparent);
 }
 .pulse-kanban-joia-titulo { color: rgba(255, 255, 255, 0.92); }
+
+/* ── Mobile-first (30/11/2026) ──────────────────────────────────────────────
+   Faixa que rola para o lado: a borda esmaece onde há mais conteúdo, em vez de
+   a última opção aparecer cortada no meio da palavra (useBordasDeRolagem). */
+.rola-com-borda[data-mais-dir]:not([data-mais-esq]) {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+          mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+}
+.rola-com-borda[data-mais-esq]:not([data-mais-dir]) {
+  -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent);
+          mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent);
+}
+.rola-com-borda[data-mais-esq][data-mais-dir] {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent);
+          mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent);
+}
+/* Abas do topo no celular: alvo de 40 px (era 36). */
+@media (max-width: 1023.98px) {
+  .page-bar-abas .abas-marinho > button { height: 40px !important; min-height: 40px !important; }
+}
+/* Períodos da dashboard: "3 meses" não quebra dentro da pílula. */
+.dash-pilulas-item { white-space: nowrap; flex-shrink: 0; }
+/* Toque não tem "passar o mouse": ações que só apareciam no hover (editar,
+   excluir, agenda…) ficavam invisíveis e inalcançáveis no celular. Em aparelho
+   de toque elas ficam sempre à vista. O que foi escondido de propósito no
+   celular (display:none) continua escondido. */
+@media (hover: none) {
+  .group-hover\:opacity-100, .group-hover\/linha\:opacity-100 { opacity: 1 !important; }
+}
+/* Previsão de VGV no celular: os três cartões crescem com o texto em vez de
+   cortar "Comissão 5% prevista" na altura fixa. */
+@media (max-width: 639.98px) {
+  .dash-aba-cartao { height: auto; min-height: 108px; padding: 12px 10px 14px; gap: 10px; }
+  .dash-aba-cartao-destaque { min-height: 124px; }
+}
+/* iPhone dá zoom na tela ao tocar num campo com letra menor que 16 px — e não
+   volta sozinho. No celular todo campo de digitar tem 16 px. */
+@media (max-width: 639.98px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+  select, textarea { font-size: 16px !important; }
+}
+/* Fichas no celular: os números da ficha em duas colunas (em três, "R$ 595.0…"
+   e "R$ 13.5…" cortavam) e o contexto do topo quebra linha. */
+@media (max-width: 639.98px) {
+  .ficha-numeros { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; row-gap: 14px; }
+  .ficha-numeros > div:nth-child(odd) { padding-left: 0; border-left: 0; }
+  .ficha-numeros > div:nth-child(even) { border-left: 1px solid var(--line); }
+  .ficha-numeros dd { white-space: normal; overflow: visible; overflow-wrap: anywhere; }
+  .ficha-contexto .truncate { white-space: normal; overflow: visible; text-overflow: clip; }
+}
+/* Períodos da dashboard (Mês · 3 meses · 12 meses · Tudo): 40 px no celular. */
+@media (max-width: 639.98px) { .dash-pilulas-item { height: 40px; } }

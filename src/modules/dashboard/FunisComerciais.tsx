@@ -369,7 +369,7 @@ function VendaCruzada({ r, geral }: { r: Recorte; geral: boolean }) {
 function Valor({ rotulo, nota, valor, ganho = false }: { rotulo: string; nota: string; valor: number; ganho?: boolean }) {
   return (
     <div className="dash-vidro px-5 py-3.5 min-w-0">
-      <p className="text-[12.5px] font-medium truncate" style={{ color: 'var(--m-t2)' }}>
+      <p className="text-[12.5px] font-medium break-words sm:truncate" style={{ color: 'var(--m-t2)' }}>
         {rotulo} <span style={{ color: 'var(--m-t3)' }}>· {nota}</span>
       </p>
       <p className="mt-0.5 font-display text-[24px] font-bold tabular-nums leading-tight tracking-[-0.02em]"

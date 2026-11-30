@@ -310,7 +310,7 @@ function BotaoNivel({ rotulo, nota, ponto, cor, valor, total, ativo, onClick }: 
                   ${ativo ? 'bg-s3 ring-1 ring-line-strong' : 'bg-s2 hover:bg-s3'}`}>
       <span className="flex items-center gap-1.5 text-[12.5px] text-t3">
         <span className={`w-2 h-2 rounded-full flex-shrink-0 ${ponto}`} aria-hidden />
-        <span className="truncate">{rotulo}</span>
+        <span className="min-w-0 break-words sm:truncate">{rotulo}</span>
       </span>
       <span className="block font-display text-[26px] font-extrabold tracking-[-0.025em] tabular-nums leading-none text-t1 mt-2">
         {contado.toLocaleString('pt-BR')}
@@ -318,7 +318,7 @@ function BotaoNivel({ rotulo, nota, ponto, cor, valor, total, ativo, onClick }: 
       <span className="block h-1 rounded-full bg-surface mt-3 overflow-hidden" aria-hidden>
         <span className="block h-full rounded-full transition-[width] duration-700" style={{ width: `${w}%`, background: cor }} />
       </span>
-      <span className="block text-[11.5px] text-t4 mt-1.5 truncate">{nota}</span>
+      <span className="block text-[11.5px] leading-snug text-t4 mt-1.5 break-words">{nota}</span>
     </button>
   )
 }
@@ -441,8 +441,8 @@ function LinhaDoCorretor({ linha, nome, ativo, onClick }: {
           </span>
         )}
         <span className="min-w-0 flex-1">
-          <span className="block text-[14.5px] font-semibold text-t1 truncate">{nome}</span>
-          <span className="block text-[12.5px] text-t3 truncate tabular-nums">
+          <span className="block text-[14.5px] font-semibold text-t1 break-words sm:truncate">{nome}</span>
+          <span className="block text-[12.5px] text-t3 break-words sm:truncate tabular-nums">
             {linha.total.toLocaleString('pt-BR')} leads · maior silêncio {textoDias(linha.maiorSilencio)}
           </span>
         </span>
@@ -485,9 +485,9 @@ function LinhaDoLead({ lead, agora, corretor, onOpen }: {
                  focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/40">
       <span className="w-1 self-stretch rounded-full flex-shrink-0" style={{ background: NIVEL[nv].cor }} aria-hidden />
       <span className="min-w-0 flex-1">
-        <span className="block text-[14.5px] font-semibold text-t1 truncate">{lead.name}</span>
+        <span className="block text-[14.5px] font-semibold text-t1 break-words sm:truncate">{lead.name}</span>
         <span className="flex items-center gap-1.5 min-w-0 text-[12.5px] text-t3 whitespace-nowrap">
-          <span className="min-w-0 truncate">{antes}</span>
+          <span className="min-w-0 break-words sm:truncate">{antes}</span>
           {corretor && (
             <>
               <span aria-hidden>·</span>

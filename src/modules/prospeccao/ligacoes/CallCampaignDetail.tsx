@@ -76,7 +76,7 @@ export function CallCampaignDetail({ campaignId, onBack }: Props) {
           <div className="ml-auto flex items-center gap-2">
             <button
               onClick={() => setEquipeOpen(true)}
-              className="flex items-center gap-1.5 rounded-[14px] border border-line bg-s3/50 px-3 py-2
+              className="flex items-center gap-1.5 rounded-[14px] border border-line bg-s3/50 px-3 py-2 whitespace-nowrap
                          text-[13px] text-t3 hover:text-t1 hover:border-line-strong transition-colors
                          cursor-pointer min-h-[40px] focus:outline-none focus:ring-2 focus:ring-brand/30"
             >
@@ -84,11 +84,11 @@ export function CallCampaignDetail({ campaignId, onBack }: Props) {
             </button>
             <button
               onClick={() => setListasOpen(true)}
-              className="flex items-center gap-1.5 rounded-[14px] border border-line bg-s3/50 px-3 py-2
+              className="flex items-center gap-1.5 rounded-[14px] border border-line bg-s3/50 px-3 py-2 whitespace-nowrap
                          text-[13px] text-t3 hover:text-t1 hover:border-line-strong transition-colors
                          cursor-pointer min-h-[40px] focus:outline-none focus:ring-2 focus:ring-brand/30"
             >
-              <ListPlus size={14} strokeWidth={1.6} aria-hidden /> Adicionar lista
+              <ListPlus size={14} strokeWidth={1.6} aria-hidden /> <span className="hidden sm:inline">Adicionar lista</span><span className="sm:hidden">Lista</span>
             </button>
             <button
               onClick={() => setEditOpen(true)}

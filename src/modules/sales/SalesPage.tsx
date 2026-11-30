@@ -237,15 +237,16 @@ export function SalesPage() {
       )}
 
       {/* Busca e tipo numa linha */}
-      <div className="flex items-center gap-2 mb-4">
-        <div className="relative flex-1 max-w-sm">
+      {/* celular: busca numa linha, o tipo na de baixo (a busca ficava com 80 px) */}
+      <div className="flex flex-col sm:flex-row sm:items-center gap-2 mb-4">
+        <div className="relative flex-1 sm:max-w-sm">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-t4" aria-hidden />
           <input
             value={query}
             onChange={e => setQuery(e.target.value)}
             placeholder="Buscar cliente ou imóvel"
             aria-label="Buscar venda por cliente ou imóvel"
-            className="campo w-full h-9 pl-9 pr-3 text-[13.5px]"
+            className="campo w-full h-10 sm:h-9 pl-9 pr-3 text-[13.5px]"
           />
         </div>
         <Segmentado

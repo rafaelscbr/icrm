@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react'
+import { useBordasDeRolagem } from '../../hooks/useBordasDeRolagem'
 import type { LucideIcon } from 'lucide-react'
 import {
   AlarmClock,
@@ -138,6 +139,10 @@ export function BarraDeFiltros({
 }: BarraProps) {
   const { filtros, definir, limpar } = useLeadFiltersStore()
   const buscaRef = useRef<HTMLInputElement>(null)
+  // Celular: a busca ocupa a linha de cima e os atalhos rolam embaixo, com a
+  // borda esmaecida — antes a linha inteira rolava e cortava "Followup a…".
+  const faixaRef = useRef<HTMLDivElement>(null)
+  useBordasDeRolagem(faixaRef)
   const nFiltros = contarFiltros(filtros, ctx)
   const temRecorte = nFiltros > 0 || filtros.busca.trim() !== ''
 
@@ -172,13 +177,13 @@ export function BarraDeFiltros({
   // — eram seis pílulas, cinco delas com "0", ocupando uma linha inteira.
   const atalhosVisiveis = ATALHOS.filter(a => a.ativo(filtros) || contagens[a.id] > 0)
   const controle =
-    'flex items-center gap-1.5 h-9 px-2.5 rounded-[10px] text-[13px] font-medium transition-colors flex-shrink-0 cursor-pointer ' +
+    'flex items-center gap-1.5 h-10 sm:h-9 px-2.5 rounded-[10px] text-[13px] font-medium transition-colors flex-shrink-0 cursor-pointer ' +
     'focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40'
 
   return (
     <div className="flex flex-col gap-2 mb-4">
-      <div className="flex items-center gap-1.5 overflow-x-auto rolagem-limpa -mx-4 px-4 sm:mx-0 sm:px-0">
-        <div className="relative w-[240px] min-w-[180px] flex-shrink-0">
+      <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-1.5">
+        <div className="relative w-full sm:w-[240px] sm:min-w-[180px] flex-shrink-0">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-t4" aria-hidden />
           <input
             ref={buscaRef}
@@ -191,20 +196,21 @@ export function BarraDeFiltros({
             }}
             aria-label="Buscar lead por nome, telefone, e-mail ou produto"
             placeholder="Buscar…  /"
-            className="campo w-full h-9 pl-9 pr-8 text-[13.5px]"
+            className="campo w-full h-10 sm:h-9 pl-9 pr-10 sm:pr-8 text-[16px] sm:text-[13.5px]"
           />
           {filtros.busca && (
             <button
               onClick={() => { definir({ busca: '' }); buscaRef.current?.focus() }}
               aria-label="Limpar busca"
-              className="absolute right-1.5 top-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center rounded-full text-t4 hover:text-t2 hover:bg-s2 transition-colors"
+              className="absolute right-1 sm:right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-6 sm:h-6 flex items-center justify-center rounded-full text-t4 hover:text-t2 hover:bg-s2 transition-colors"
             >
               <X size={13} strokeWidth={2} />
             </button>
           )}
         </div>
 
-        <span className="w-px h-5 bg-line mx-1 flex-shrink-0" aria-hidden />
+        <div ref={faixaRef} className="rola-com-borda flex items-center gap-1.5 min-w-0 flex-1 overflow-x-auto rolagem-limpa -mx-4 px-4 sm:mx-0 sm:px-0">
+        <span className="hidden sm:block w-px h-5 bg-line mx-1 flex-shrink-0" aria-hidden />
 
         <div role="group" aria-label="Atalhos de filtro" className="flex items-center gap-1">
           {atalhosVisiveis.map(a => {
@@ -272,6 +278,7 @@ export function BarraDeFiltros({
             <Trash2 size={14} strokeWidth={1.7} aria-hidden />
             Descartados {descartados > 0 && <span className="tabular-nums">{descartados.toLocaleString('pt-BR')}</span>}
           </button>
+        </div>
         </div>
       </div>
 

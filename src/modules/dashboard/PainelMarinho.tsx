@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { AlertTriangle, ArrowRight, RefreshCw } from 'lucide-react'
 import { FotoPerfil } from '../../components/shared/FotoPerfil'
-import { formatCurrencyRound } from '../../lib/formatters'
+import { formatCurrency, formatCurrencyRound } from '../../lib/formatters'
 import { PERIODOS } from './funis'
 import type { Periodo } from './funis'
 
@@ -163,7 +163,7 @@ function CartaoMeta({ meta, semanas, carregando, onRecarregar }: {
       <header className="flex items-center gap-2">
         <p className="text-[13px]" style={{ color: 'var(--m-t3)' }}>Meta de VGV · {meta.mes}</p>
         <button type="button" onClick={onRecarregar} disabled={carregando} aria-label="Atualizar"
-                className="ml-auto p-1.5 rounded-full hover:bg-white/10 cursor-pointer disabled:opacity-50" style={{ color: 'var(--m-t3)' }}>
+                className="ml-auto w-10 h-10 sm:w-auto sm:h-auto sm:p-1.5 flex items-center justify-center rounded-full hover:bg-white/10 cursor-pointer disabled:opacity-50" style={{ color: 'var(--m-t3)' }}>
           <RefreshCw size={14} className={carregando ? 'animate-spin' : ''} />
         </button>
       </header>
@@ -181,9 +181,16 @@ function CartaoMeta({ meta, semanas, carregando, onRecarregar }: {
         {semanas.map(s => {
           const enche = metaSemana > 0 ? Math.min(1, s.vgv / metaSemana) : 0
           return (
-            <div key={s.rotulo} className="min-w-0 flex flex-col gap-2" style={{ flex: `${s.dias} 1 0` }}>
-              <p className="text-[12.5px] truncate" style={{ color: s.futura ? 'var(--m-t3)' : 'var(--m-t2)' }}>
-                {s.rotulo}{s.vgv > 0 && <span className="font-semibold tabular-nums" style={{ color: 'var(--m-t1)' }}> · {R(s.vgv)}</span>}
+            // Celular (30/11/2026): cada semana tem um piso de largura e o valor
+            // desce para a linha de baixo, em forma curta — antes a semana de
+            // dois dias virava "2…" e o valor sumia.
+            <div key={s.rotulo} className="min-w-[46px] flex flex-col gap-2" style={{ flex: `${s.dias} 1 0` }}>
+              <p className="text-[12.5px] leading-tight whitespace-nowrap" style={{ color: s.futura ? 'var(--m-t3)' : 'var(--m-t2)' }}>
+                {s.rotulo}
+                {s.vgv > 0 && <>
+                  <span className="hidden sm:inline font-semibold tabular-nums" style={{ color: 'var(--m-t1)' }}> · {R(s.vgv)}</span>
+                  <span className="sm:hidden block font-semibold tabular-nums" style={{ color: 'var(--m-t1)' }}>{formatCurrency(s.vgv)}</span>
+                </>}
               </p>
               <div className="dash-trilho" role="img" aria-label={`${s.rotulo}: ${R(s.vgv)} vendidos`}>
                 {enche > 0 && <span className="dash-trilho-cheio" style={{ width: `${Math.max(8, enche * 100)}%` }} />}
@@ -195,7 +202,12 @@ function CartaoMeta({ meta, semanas, carregando, onRecarregar }: {
                       <span key={v.id} title={v.nome}><FotoPerfil nome={v.nome} url={v.foto} tamanho={34} className="ring-2 ring-[#1D4396]" /></span>
                     ))}
                   </div>
-                ) : <span className="text-[12px]" style={{ color: 'var(--m-t3)' }}>{s.futura ? '' : 'sem venda'}</span>}
+                ) : s.futura ? null : (
+                  <span className="text-[12px] whitespace-nowrap" style={{ color: 'var(--m-t3)' }}>
+                    <span className="hidden sm:inline">sem venda</span>
+                    <span className="sm:hidden" aria-label="sem venda" title="sem venda">—</span>
+                  </span>
+                )}
               </div>
             </div>
           )
@@ -231,7 +243,7 @@ function CartaoPrevisao({ previsao, meta, onAbrirKanban }: { previsao: Previsao 
   ]
 
   return (
-    <article className="lg:col-span-5 dash-vidro p-6 lg:p-7 pb-0 lg:pb-0 flex flex-col overflow-hidden" aria-label="Previsão de VGV">
+    <article className="lg:col-span-5 dash-vidro p-4 sm:p-6 lg:p-7 pb-0 sm:pb-0 lg:pb-0 flex flex-col overflow-hidden" aria-label="Previsão de VGV">
       <header className="flex items-center gap-3">
         <p className="text-[13px]" style={{ color: 'var(--m-t3)' }}>Previsão de VGV · visita + proposta</p>
         <button type="button" onClick={onAbrirKanban} aria-label="Abrir o Kanban"
@@ -250,10 +262,14 @@ function CartaoPrevisao({ previsao, meta, onAbrirKanban }: { previsao: Previsao 
       <div className="mt-auto pt-6 grid grid-cols-3 gap-2 items-end">
         {abas.map(a => (
           <div key={a.id} className={`dash-aba-cartao ${a.destaque ? 'dash-aba-cartao-destaque' : ''}`}>
-            <p className="font-display text-[14px] sm:text-[clamp(1rem,1.5vw,1.25rem)] font-bold tabular-nums tracking-[-0.02em] truncate">{R(a.valor)}</p>
+            {/* celular: valor curto (R$ 1,2M) — o cartão tem ~90 px (30/11/2026) */}
+            <p className="font-display text-[15px] sm:text-[clamp(1rem,1.5vw,1.25rem)] font-bold tabular-nums tracking-[-0.02em] whitespace-nowrap sm:truncate">
+              <span className="sm:hidden">{formatCurrency(a.valor)}</span>
+              <span className="hidden sm:inline">{R(a.valor)}</span>
+            </p>
             <div className="mt-auto">
               <p className="text-[13px] font-semibold">{a.rotulo}</p>
-              <p className="text-[11.5px] opacity-70">{a.nota}</p>
+              <p className="text-[11.5px] leading-tight opacity-70">{a.nota}</p>
             </div>
           </div>
         ))}

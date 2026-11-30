@@ -131,7 +131,7 @@ export function PageLayout({
                 aria-label={naoLidas > 0 ? `Avisos — ${naoLidas} não lido${naoLidas !== 1 ? 's' : ''}` : 'Avisos'}>
                 <Bell size={20} strokeWidth={1.9} aria-hidden />
                 {naoLidas > 0 && (
-                  <span className="absolute top-1.5 right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-brand-fill text-brand-fill-text text-[10.5px] font-bold flex items-center justify-center tabular-nums" aria-hidden>
+                  <span className="absolute top-1.5 right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-brand-fill text-brand-fill-text text-[11px] font-bold flex items-center justify-center tabular-nums" aria-hidden>
                     {naoLidas > 9 ? '9+' : naoLidas}
                   </span>
                 )}
@@ -139,16 +139,19 @@ export function PageLayout({
             </div>
             {actions}
             {ctaLabel && onCta && (
+              // Celular (30/11/2026): botão redondo de 40 px só com o "+", como o
+              // botão de criar dos apps — devolve ~40 px ao título, que vivia
+              // cortado ("Si…", "Base de Le…"). O nome vai no aria-label.
               <button
                 onClick={onCta}
-                className="inline-flex items-center justify-center gap-1.5 rounded-[10px] bg-brand-fill text-brand-fill-text
-                           hover:bg-brand-fill-hover px-3.5 h-9 text-[13.5px] font-semibold
+                aria-label={ctaLabel}
+                className="inline-flex items-center justify-center gap-1.5 bg-brand-fill text-brand-fill-text
+                           hover:bg-brand-fill-hover h-10 w-10 rounded-full sm:w-auto sm:h-9 sm:rounded-[10px] sm:px-3.5 text-[13.5px] font-semibold
                            transition-[background-color,transform] active:scale-[0.98] cursor-pointer
                            focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
               >
-                <Plus size={15} strokeWidth={2.4} aria-hidden />
+                <Plus size={18} strokeWidth={2.4} className="sm:w-[15px] sm:h-[15px]" aria-hidden />
                 <span className="hidden sm:inline">{ctaLabel}</span>
-                <span className="sm:hidden">Novo</span>
               </button>
             )}
           </div>

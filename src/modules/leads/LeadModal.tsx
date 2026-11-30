@@ -391,9 +391,9 @@ export function LeadModal({ lead: initialLead, onClose }: LeadModalProps) {
           {/* 24/11/2026: cabeçalho em bloco Marinho, como as outras fichas (Ficha.tsx). */}
           <div className="flex-shrink-0" style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
           <header className="marinho ficha-topo-marinho">
-            <div className="flex items-center justify-between gap-2 -mr-2 mb-3">
-              <span className="text-[12.5px] text-t4 flex items-center gap-1.5 min-w-0">
-                <originConf.icon size={13} strokeWidth={1.8} aria-hidden />
+            <div className="flex items-start sm:items-center justify-between gap-2 -mr-2 mb-3">
+              <span className="ficha-contexto pt-3 sm:pt-0 text-[12.5px] leading-snug text-t4 flex items-center gap-1.5 min-w-0">
+                <originConf.icon size={13} strokeWidth={1.8} className="flex-shrink-0" aria-hidden />
                 <span className="truncate">{originConf.label} · entrou em {entrouEm}</span>
               </span>
               <div className="flex items-center flex-shrink-0">

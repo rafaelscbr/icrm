@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Calculator, Key, Building2, Users } from 'lucide-react'
+import { Calculator, Key, Building2, Users, Landmark } from 'lucide-react'
 import { PageLayout } from '../../components/layout/PageLayout'
 import { Abas } from '../../components/shared/Abas'
 import { useAuthStore } from '../../store/useAuthStore'
@@ -32,6 +32,19 @@ const MODOS: { value: SimuladorModo; label: string; icon: typeof Key }[] = [
   { value: 'pos_chaves',  label: 'Pós-chaves',                icon: Key       },
   { value: 'direto',      label: 'Direto com a construtora',  icon: Building2 },
   { value: 'associativo', label: 'Associativo',               icon: Users     },
+]
+
+/**
+ * Celular (30/11/2026): os dois seletores (Fluxo | Financiamento no topo e o
+ * modo do fluxo na faixa) não cabiam juntos — o título virava "Si…". No
+ * celular eles viram UMA faixa só, com as quatro telas lado a lado.
+ */
+type TelaCelular = SimuladorModo | 'financiamento'
+const TELAS_CELULAR: { value: TelaCelular; label: string; icon: typeof Key }[] = [
+  { value: 'pos_chaves',    label: 'Pós-chaves',    icon: Key       },
+  { value: 'direto',        label: 'Direto',        icon: Building2 },
+  { value: 'associativo',   label: 'Associativo',   icon: Users     },
+  { value: 'financiamento', label: 'Financiamento', icon: Landmark  },
 ]
 
 export function SimuladorPage() {
@@ -70,16 +83,34 @@ export function SimuladorPage() {
         ? 'Preencha os campos: a proposta sai em imagem e em texto pronto para o WhatsApp'
         : 'Renda, parcela do banco e saldo nas chaves'}
       largura="painel"
-      actions={<TrocaDeSimulador valor={tela} onChange={trocarTela} />}
-      band={tela === 'fluxo' ? (
-        <Abas
-          abas={MODOS}
-          valor={modo}
-          onChange={setModo}
-          rotulo="Tipo de simulação"
-          variante="pilula"
-        />
-      ) : undefined}
+      actions={<div className="hidden lg:block"><TrocaDeSimulador valor={tela} onChange={trocarTela} /></div>}
+      band={<>
+        {/* celular: uma faixa só com as quatro telas */}
+        <div className="lg:hidden">
+          <Abas
+            abas={TELAS_CELULAR}
+            valor={tela === 'financiamento' ? 'financiamento' : modo}
+            onChange={v => {
+              if (v === 'financiamento') { trocarTela('financiamento'); return }
+              setModo(v)
+              if (tela !== 'fluxo') trocarTela('fluxo')
+            }}
+            rotulo="Qual simulação"
+            variante="pilula"
+          />
+        </div>
+        {tela === 'fluxo' && (
+          <div className="hidden lg:flex self-stretch">
+            <Abas
+              abas={MODOS}
+              valor={modo}
+              onChange={setModo}
+              rotulo="Tipo de simulação"
+              variante="pilula"
+            />
+          </div>
+        )}
+      </>}
     >
       <div hidden={tela !== 'fluxo'}>
         {modo === 'pos_chaves' && (

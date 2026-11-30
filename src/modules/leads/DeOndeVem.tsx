@@ -59,10 +59,12 @@ export function DeOndeVem({ total, porDDD }: { total: number; porDDD: { ddd: str
         {linhas.map(l => {
           const r = regiaoDoDDD(l.ddd)
           return (
-            <li key={l.ddd} className="flex items-center gap-3 min-w-0">
+            // Celular (30/11/2026): a região vai inteira na 1ª linha e a barra
+            // desce para a 2ª — antes "Rio de Janeiro e região metr…".
+            <li key={l.ddd} className="flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-1.5 min-w-0">
               <span className="w-[56px] shrink-0 text-[12px] text-t4 tabular-nums">{l.ddd === DDD_EXTERIOR ? '—' : `DDD ${l.ddd}`}</span>
-              <span className="w-[230px] shrink-0 text-[13px] text-t2 truncate" title={rotuloDoDDD(l.ddd)}>{rotuloDoDDD(l.ddd)}</span>
-              <span className="relative flex-1 h-1.5 rounded-full bg-s2 overflow-hidden">
+              <span className="flex-1 min-w-0 sm:flex-none sm:w-[230px] sm:shrink-0 text-[13px] text-t2 break-words sm:truncate" title={rotuloDoDDD(l.ddd)}>{rotuloDoDDD(l.ddd)}</span>
+              <span className="relative order-last basis-full sm:order-none sm:basis-auto flex-1 h-1.5 rounded-full bg-s2 overflow-hidden">
                 <span className={`absolute inset-y-0 left-0 rounded-full ${r?.uf === UF_DE_CASA ? 'bg-brand-fill' : 'bg-t4'}`}
                       style={{ width: `${Math.max(2, (l.n / maior) * 100)}%` }} />
               </span>

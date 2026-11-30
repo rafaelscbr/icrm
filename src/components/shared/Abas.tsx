@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
+import { useBordasDeRolagem } from '../../hooks/useBordasDeRolagem'
 
 /**
  * Barra de abas com o teclado que o papel `tab` promete.
@@ -92,6 +93,8 @@ export function Abas<T extends string>({
   // reposiciona quando a fonte carrega, o badge muda ou a tela redimensiona.
   const [ind, setInd] = useState<{ x: number; w: number } | null>(null)
   const ativoIdx = abas.findIndex(a => a.value === valor)
+  // Celular: a faixa rola; a borda esmaece onde há mais e a aba ativa fica à vista.
+  useBordasDeRolagem(lista, '[aria-selected="true"]', valor)
   useLayoutEffect(() => {
     const medir = () => {
       const b = refs.current[ativoIdx]
@@ -129,8 +132,8 @@ export function Abas<T extends string>({
         aria-label={rotulo}
         className={pilula
           // 24/11/2026: cápsula Marinho com a ativa em branco — as abas da dashboard.
-          ? 'abas-marinho relative flex items-center gap-1 w-fit max-w-full overflow-x-auto rolagem-limpa'
-          : 'relative flex gap-0 border-b border-line flex-1 overflow-x-auto rolagem-limpa'}
+          ? 'abas-marinho rola-com-borda relative flex items-center gap-1 w-fit max-w-full overflow-x-auto rolagem-limpa'
+          : 'rola-com-borda relative flex gap-0 border-b border-line flex-1 overflow-x-auto rolagem-limpa'}
       >
         {/* Indicador deslizante — só transform e largura de UM elemento, e a
             regra global de reduced-motion zera a transição. */}
@@ -161,7 +164,7 @@ export function Abas<T extends string>({
               onClick={() => onChange(a.value)}
               onKeyDown={e => aoTeclar(e, i)}
               className={pilula
-                ? `relative z-[1] flex items-center gap-2 px-4 py-2 text-[13.5px] font-semibold
+                ? `relative z-[1] flex items-center gap-2 px-3.5 sm:px-4 py-2 text-[13.5px] font-semibold
                    transition-colors duration-200 cursor-pointer min-h-[38px] whitespace-nowrap
                    focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60`
                 : `relative z-[1] flex items-center gap-1.5 px-4 py-2 text-[13px] font-semibold
@@ -169,7 +172,8 @@ export function Abas<T extends string>({
                    focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40
                    ${ativo ? 'text-t1' : 'text-t3 hover:text-t2'}`}
             >
-              {a.icon && <a.icon size={pilula ? 13 : 12} strokeWidth={1.7} aria-hidden />}
+              {/* celular: só o texto — cabem mais abas sem rolar (30/11/2026) */}
+              {a.icon && <a.icon size={pilula ? 13 : 12} strokeWidth={1.7} className={pilula ? 'hidden sm:block' : undefined} aria-hidden />}
               {a.label}
               {a.badge !== undefined && (
                 <span className={`ml-0.5 text-[11px] font-bold px-1.5 py-0.5 rounded-full tabular-nums

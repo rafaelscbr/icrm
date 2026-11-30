@@ -235,14 +235,14 @@ export function ContactsPage() {
               onKeyDown={aoTeclarAbrir(() => setViewContact(c))}
               aria-label={`Abrir ${c.name}`}
               className={`
-                lista-linha group flex items-center gap-4 px-6 py-3 cursor-pointer
+                lista-linha group flex items-center gap-3 sm:gap-4 px-4 sm:px-6 py-3 cursor-pointer
                 ${viewContact?.id === c.id ? 'lista-linha-ativa marinho' : ''}
               `}
             >
               <Avatar name={c.name} photoUrl={c.photoUrl} size="md" />
               <div className={celula(COLUNAS_CONTATO[0])}>
                 <div className="flex items-center gap-2 mb-0.5 min-w-0">
-                  <p className="font-heading text-[14px] font-bold text-t1 truncate">{c.name}</p>
+                  <p className="font-heading text-[14px] font-bold text-t1 break-words sm:truncate">{c.name}</p>
                   {c.birthdate && isBirthdayThisMonth(c.birthdate) && (
                     <Cake size={13} className="text-brand flex-shrink-0" aria-label="Aniversário neste mês" />
                   )}
@@ -259,8 +259,8 @@ export function ContactsPage() {
                     </span>
                   )}
                 </div>
-                <p className="text-[13px] text-t3 truncate">
-                  <span className="tabular-nums">{formatPhone(c.phone)}</span>
+                <p className="text-[13px] text-t3 break-words sm:truncate">
+                  <span className="tabular-nums whitespace-nowrap">{formatPhone(c.phone)}</span>
                   {c.company && <> · {c.company}</>}
                   {c.tags.length > 0 && (
                     <span className="text-t4"> · {c.tags.map(t => TAG_LABELS[t]).join(', ')}</span>
@@ -284,7 +284,10 @@ export function ContactsPage() {
                   cada linha. Editar e excluir, que são raros e um deles é
                   destrutivo, aparecem no hover e no foco. */}
               {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- invólucro que só contém a propagação do clique — quem age são os botões dentro */}
-              <div className="w-[132px] flex-shrink-0 flex items-center justify-end gap-1" onClick={e => e.stopPropagation()}>
+              {/* Celular (30/11/2026): só o WhatsApp fica na linha, com 40 px; tarefas,
+                  editar e excluir estão na ficha do contato — assim o nome e o
+                  telefone aparecem inteiros. */}
+              <div className="sm:w-[132px] flex-shrink-0 flex items-center justify-end gap-1" onClick={e => e.stopPropagation()}>
                 {/* Badge de tarefas vinculadas */}
                 {(() => {
                   const count = tasks.filter(t => t.contactId === c.id).length
@@ -295,7 +298,7 @@ export function ContactsPage() {
                         ? `Ver ${count} tarefa${count !== 1 ? 's' : ''} de ${c.name}`
                         : `Ver tarefas de ${c.name}`}
                       title="Tarefas vinculadas"
-                      className="relative w-9 h-9 flex items-center justify-center rounded-lg
+                      className="relative w-9 h-9 hidden sm:flex items-center justify-center rounded-lg
                                  text-t4 hover:text-brand-text hover:bg-brand-tint transition-colors
                                  cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/30"
                     >
@@ -316,13 +319,13 @@ export function ContactsPage() {
                   rel="noopener noreferrer"
                   aria-label={`Abrir WhatsApp de ${c.name}`}
                   title="Abrir WhatsApp"
-                  className="w-9 h-9 flex items-center justify-center rounded-lg border border-success-line
+                  className="w-10 h-10 sm:w-9 sm:h-9 flex items-center justify-center rounded-full sm:rounded-lg border border-success-line
                              bg-success-bg text-success hover:brightness-115 transition-all
                              focus:outline-none focus-visible:ring-2 focus-visible:ring-success/40"
                 >
                   <MessageCircle size={15} strokeWidth={1.7} aria-hidden />
                 </a>
-                <AcoesLinha largura="w-[76px]">
+                <AcoesLinha largura="w-[76px] hidden sm:flex">
                   <button
                     onClick={() => { setEditing(c); setFormOpen(true) }}
                     aria-label={`Editar ${c.name}`}
@@ -372,6 +375,8 @@ export function ContactsPage() {
         isOpen={Boolean(viewContact)}
         onClose={() => setViewContact(undefined)}
         contact={viewContact}
+        onEditar={c => { setViewContact(undefined); setEditing(c); setFormOpen(true) }}
+        onExcluir={c => { setViewContact(undefined); setDeleteTarget(c) }}
       />
 
       {/* Form modal */}

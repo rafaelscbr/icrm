@@ -134,7 +134,7 @@ function LeadRow({ lead, onClick, mostrarEncaixe = true, agora, aberto = false }
       tabIndex={0}
       onKeyDown={aoTeclarAbrir(onClick)}
       aria-label={`Abrir lead ${displayName}`}
-      className={`lista-linha flex items-center gap-4 px-5 py-3 cursor-pointer group
+      className={`lista-linha flex items-center gap-3 sm:gap-4 px-4 sm:px-5 py-3 cursor-pointer group
         ${tom ? TOM_CONTATO[tom].classe : ''}
         ${aberto ? 'lista-linha-ativa marinho' : ''}
         ${isDiscarded ? 'opacity-50' : ''}
@@ -150,7 +150,7 @@ function LeadRow({ lead, onClick, mostrarEncaixe = true, agora, aberto = false }
           {/* Ponto de temperatura antes do nome: na lista o olho desce pela
               coluna da esquerda, e é ali que a leitura em massa acontece. */}
           {intel && <TemperatureDot temp={intel.temperature} />}
-          <span className="text-sm font-medium text-t1 truncate">{displayName}</span>
+          <span className="min-w-0 text-sm font-medium text-t1 break-words sm:truncate">{displayName}</span>
           {/* Reentrada não vista — mesmo aviso do Kanban, mesma regra (ver
               reentrada.ts). Na lista ele fica colado no nome porque é aqui que
               a varredura acontece. */}
@@ -180,8 +180,20 @@ function LeadRow({ lead, onClick, mostrarEncaixe = true, agora, aberto = false }
             não achava por onde entrar. Só temperatura, encaixe e SLA (o que
             exige decisão) seguem com forma; o resto é contexto e lê como
             contexto. */}
-        <div className="flex items-center gap-2 mt-0.5 text-xs text-t3 min-w-0">
+        <div className="flex items-center flex-wrap sm:flex-nowrap gap-x-2 gap-y-0.5 mt-0.5 text-xs text-t3 min-w-0">
           <span className="tabular-nums flex-shrink-0">{formatPhone(displayPhone)}</span>
+          {/* Celular (30/11/2026): a etapa e o último contato descem para cá —
+              as colunas da direita não cabem e o nome virava "La…". */}
+          <span className="sm:hidden inline-flex items-center gap-1 flex-shrink-0">
+            <span className="text-t5" aria-hidden>·</span>
+            <span className="w-1.5 h-1.5 rounded-full" style={{ background: `var(--stage-${lead.funnelStage})` }} aria-hidden />
+            <span className={conf.color}>{conf.label}{lead.funnelStage === 'followup' && lead.followupStep > 0 ? ` ${lead.followupStep}ª` : ''}</span>
+          </span>
+          <span className={`sm:hidden inline-flex items-center gap-1 flex-shrink-0 ${tom ? 'kanban-frase' : ''}`}>
+            <span className="text-t5" aria-hidden>·</span>
+            {tom && <AlarmClock size={11} strokeWidth={2} aria-hidden />}
+            {lead.lastContactAt ? haQuantoTempo(dias) : 'sem contato'}
+          </span>
           {brokerName && (
             <>
               <span className="text-t5" aria-hidden>·</span>
@@ -256,7 +268,7 @@ function LeadRow({ lead, onClick, mostrarEncaixe = true, agora, aberto = false }
 
       {/* Etapa nunca quebra em duas linhas; a tentativa de follow-up sai do
           chip e vira número ao lado. */}
-      <div className="w-[118px] flex-shrink-0 flex items-center gap-1.5 whitespace-nowrap">
+      <div className="hidden sm:flex w-[118px] flex-shrink-0 items-center gap-1.5 whitespace-nowrap">
         <span className={`inline-flex text-xs font-medium px-2 py-1 rounded-lg border ${conf.bg} ${conf.color} ${conf.border}`}>
           {conf.label}
         </span>
@@ -267,17 +279,18 @@ function LeadRow({ lead, onClick, mostrarEncaixe = true, agora, aberto = false }
         )}
       </div>
 
-      <div className="ml-auto w-[52px] flex-shrink-0 flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity">
+      <div className="ml-auto sm:w-[52px] flex-shrink-0 flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100 max-sm:opacity-100 transition-opacity">
         {!isDiscarded && (
           <button
             onClick={handleWhatsApp}
-            className="w-7 h-7 flex items-center justify-center rounded-lg text-green-400 hover:text-white hover:bg-green-500 border border-green-500/20 hover:border-green-500 transition-all"
+            className="w-10 h-10 sm:w-7 sm:h-7 flex items-center justify-center rounded-full sm:rounded-lg text-green-400 hover:text-white hover:bg-green-500 border border-green-500/20 hover:border-green-500 transition-all"
             title="Abrir WhatsApp"
+            aria-label={`Chamar ${displayName} no WhatsApp`}
           >
-            <MessageCircle size={13} />
+            <MessageCircle size={15} className="sm:w-[13px] sm:h-[13px]" />
           </button>
         )}
-        <ChevronRight size={14} className="text-t4" />
+        <ChevronRight size={14} className="hidden sm:block text-t4" />
       </div>
     </div>
   )
@@ -643,7 +656,7 @@ export function LeadsPage() {
           ) : (
             <ListContainer>
               {/* O cabeçalho espelha a linha: mesmas larguras, mesma ordem. */}
-              <div className="lista-cabecalho flex items-center gap-4 px-5 pt-3 pb-1.5 select-none text-[12px] font-semibold text-t4" role="presentation">
+              <div className="lista-cabecalho hidden sm:flex items-center gap-4 px-5 pt-3 pb-1.5 select-none text-[12px] font-semibold text-t4" role="presentation">
                 <span className="w-8 flex-shrink-0" aria-hidden />
                 <span className="flex-1 min-w-0 md:max-w-[46%]">Nome</span>
                 <span className="hidden md:block w-[150px] flex-shrink-0">Produto</span>

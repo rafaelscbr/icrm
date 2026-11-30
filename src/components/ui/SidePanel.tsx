@@ -139,7 +139,7 @@ export function SidePanel({
             <h2 className="text-[13px] font-semibold text-t3 leading-tight truncate">
               {title}
             </h2>
-            {subtitle && <p className="text-xs text-t3 mt-0.5 truncate">{subtitle}</p>}
+            {subtitle && <p className="text-xs text-t3 mt-0.5 break-words sm:truncate">{subtitle}</p>}
           </div>
           <div className="flex items-center gap-1 flex-shrink-0">
             {headerActions}

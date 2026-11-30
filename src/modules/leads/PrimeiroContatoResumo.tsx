@@ -38,7 +38,7 @@ export function PrimeiroContatoResumo({ r, porCorretor }: {
         <ul className="flex flex-col gap-2.5" aria-label="Resultado do primeiro contato">
           {ORDEM_RESULTADO.map(k => (
             <li key={k} className="flex items-center gap-3 min-w-0">
-              <span className="w-[170px] shrink-0 text-[13px] text-t2 truncate">{NOME_RESULTADO[k]}</span>
+              <span className="w-[128px] sm:w-[170px] shrink-0 text-[13px] text-t2 leading-tight break-words">{NOME_RESULTADO[k]}</span>
               <span className="relative flex-1 h-1.5 rounded-full bg-s2 overflow-hidden">
                 <span className={`absolute inset-y-0 left-0 rounded-full ${COR_RESULTADO[k]}`}
                       style={{ width: `${r.porResultado[k] > 0 ? Math.max(2, (r.porResultado[k] / maior) * 100) : 0}%` }} />
@@ -60,7 +60,7 @@ export function PrimeiroContatoResumo({ r, porCorretor }: {
           <div className="grid grid-cols-3 gap-2">
             {ORDEM_POTENCIAL.map(k => (
               <div key={k} className="rounded-xl border border-line px-3 py-2.5 min-w-0">
-                <p className="text-[12px] text-t3 truncate">{NOME_POTENCIAL[k]}</p>
+                <p className="text-[12px] text-t3 leading-tight break-words">{NOME_POTENCIAL[k]}</p>
                 <p className="font-display text-[22px] leading-tight font-semibold tabular-nums text-t1">{n(r.potencial[k])}</p>
                 <p className="text-[11.5px] text-t4 tabular-nums">{pct(r.potencial[k], r.ligacoesAtendidas)}</p>
               </div>

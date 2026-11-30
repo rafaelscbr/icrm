@@ -230,14 +230,14 @@ export function LeadListsPage() {
                 <button onClick={() => setDetailId(list.id)}
                   className="flex-1 min-w-0 text-left cursor-pointer focus:outline-none focus-visible:underline">
                   <p className="flex items-center gap-2 min-w-0">
-                    <span className="text-[14.5px] font-semibold text-t1 truncate">{list.name}</span>
+                    <span className="min-w-0 text-[14.5px] font-semibold text-t1 break-words sm:truncate">{list.name}</span>
                     {vendas > 0 && (
                       <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-success shrink-0">
                         <Trophy size={12} strokeWidth={1.8} aria-hidden /> {vendas} venda{vendas > 1 ? 's' : ''}
                       </span>
                     )}
                   </p>
-                  <p className="text-[12.5px] text-t4 truncate mt-0.5">
+                  <p className="text-[12.5px] text-t4 break-words sm:truncate mt-0.5">
                     {perfil || 'Sem perfil definido'}
                     {dono && <> · <CorretorComFoto id={list.brokerId} nome={dono} tamanho={24} /></>}
                   </p>

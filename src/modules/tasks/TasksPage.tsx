@@ -102,7 +102,7 @@ function TaskRow({ task: t, contacts, properties, allProfiles, currentUserId, is
   const delegatedByName = t.brokerId && t.brokerId !== currentUserId ? (allProfiles.find(p => p.id === t.brokerId)?.name ?? '') : ''
 
   return (
-    <div className={`lista-linha lista-linha-alta flex items-start gap-4 px-5 py-4 transition-colors hover:bg-s3/50 group relative
+    <div className={`lista-linha lista-linha-alta flex items-start gap-3 sm:gap-4 px-4 sm:px-5 py-4 transition-colors hover:bg-s3/50 group relative
       ${!isLast ? 'border-b border-line' : ''}
       ${isDone ? 'opacity-55' : ''}
       ${isToday && !isDone ? 'bg-indigo-500/3' : ''}
@@ -116,7 +116,9 @@ function TaskRow({ task: t, contacts, properties, allProfiles, currentUserId, is
       )}
 
       {/* Checkbox */}
-      <button onClick={onToggle} className="mt-0.5 flex-shrink-0 cursor-pointer transition-all hover:scale-110">
+      {/* 40 px de alvo no celular, o círculo continua de 20 */}
+      <button onClick={onToggle} aria-label={isDone ? `Reabrir ${t.title}` : `Concluir ${t.title}`}
+              className="-m-2.5 p-2.5 sm:m-0 sm:p-0 mt-0 sm:mt-0.5 flex-shrink-0 cursor-pointer transition-all hover:scale-110">
         {isDone
           ? <CheckCircle2 size={20} className="text-green-400" />
           : <Circle       size={20} className="text-t4 hover:text-brand transition-colors" />
@@ -143,7 +145,7 @@ function TaskRow({ task: t, contacts, properties, allProfiles, currentUserId, is
         </div>
 
         {t.description && (
-          <p className="text-xs text-t3 mb-1.5 truncate">{t.description}</p>
+          <p className="text-xs text-t3 mb-1.5 break-words sm:truncate">{t.description}</p>
         )}
 
         {/* Checklist progress */}
@@ -170,7 +172,7 @@ function TaskRow({ task: t, contacts, properties, allProfiles, currentUserId, is
           {contact && (
             <button
               onClick={() => navigate('/contatos')}
-              className="flex items-center gap-1 text-xs text-t3 hover:text-brand-text hover:underline transition-colors cursor-pointer"
+              className="flex items-center gap-1 text-xs text-left text-t3 hover:text-brand-text hover:underline transition-colors cursor-pointer"
             >
               <User size={11} strokeWidth={1.6} aria-hidden /> {contact.name}
             </button>
@@ -178,7 +180,7 @@ function TaskRow({ task: t, contacts, properties, allProfiles, currentUserId, is
           {property && (
             <button
               onClick={() => navigate('/imoveis')}
-              className="flex items-center gap-1 text-xs text-t3 hover:text-brand-text hover:underline transition-colors cursor-pointer"
+              className="flex items-center gap-1 text-xs text-left text-t3 hover:text-brand-text hover:underline transition-colors cursor-pointer"
             >
               <Building2 size={11} strokeWidth={1.6} aria-hidden /> {property.name}
             </button>
@@ -222,10 +224,27 @@ function TaskRow({ task: t, contacts, properties, allProfiles, currentUserId, is
             </span>
           )}
         </div>
+
+        {/* Celular (30/11/2026): sem mouse não existe "passar por cima" — as
+            ações ficavam invisíveis e inalcançáveis, e ainda roubavam a largura
+            do texto. Aqui elas descem para uma linha própria, com 40 px. */}
+        <div className="sm:hidden mt-2.5 -ml-2 flex items-center gap-1">
+          {t.dueDate && (
+            <button onClick={onCalendar} className="h-10 px-2.5 rounded-full inline-flex items-center gap-1.5 text-[12.5px] font-medium text-t3 active:bg-s2" aria-label="Adicionar ao Google Agenda">
+              <CalendarClock size={15} strokeWidth={1.8} aria-hidden /> Agenda
+            </button>
+          )}
+          <button onClick={onEdit} className="h-10 px-2.5 rounded-full inline-flex items-center gap-1.5 text-[12.5px] font-medium text-t3 active:bg-s2" aria-label={`Editar ${t.title}`}>
+            <Pencil size={15} strokeWidth={1.8} aria-hidden /> Editar
+          </button>
+          <button onClick={onDelete} className="h-10 w-10 ml-auto rounded-full inline-flex items-center justify-center text-t4 active:bg-error-bg active:text-error" aria-label={`Excluir ${t.title}`}>
+            <Trash2 size={15} strokeWidth={1.8} aria-hidden />
+          </button>
+        </div>
       </div>
 
-      {/* Actions */}
-      <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0">
+      {/* Actions (computador: aparecem no hover) */}
+      <div className="hidden sm:flex items-center gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity flex-shrink-0">
         {t.dueDate && (
           <button onClick={onCalendar}
             className="p-2 rounded-lg hover:bg-indigo-500/10 text-t4 hover:text-brand transition-colors cursor-pointer"
@@ -267,7 +286,7 @@ function Section({
     <div className="mb-5">
       <button
         onClick={() => collapsible && setOpen(v => !v)}
-        className={`flex items-center gap-2 mb-3 ${collapsible ? 'cursor-pointer group' : 'cursor-default'}`}
+        className={`flex items-center gap-2 mb-1 min-h-10 sm:min-h-0 sm:mb-3 ${collapsible ? 'cursor-pointer group' : 'cursor-default'}`}
       >
         <span className={`w-1 h-4 rounded-full ${TOM[tom].ponto}`} aria-hidden />
         <span className={`flex items-center gap-1.5 font-label text-[11px] font-bold uppercase

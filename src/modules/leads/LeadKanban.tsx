@@ -238,8 +238,9 @@ function LeadCard({
           }}
           title={`Marcar ${step}ª tentativa`}
           aria-label={`Marcar ${step}ª tentativa`}
-          // 4px de barra, mas 14px de área de clique (py transparente)
-          className="group/passo flex-1 py-[5px] cursor-pointer focus:outline-none"
+          // 4px de barra, mas 14px de área de clique (py transparente); no
+          // toque, 28px — o polegar acerta o traço (30/11/2026)
+          className="group/passo flex-1 py-[5px] [@media(hover:none)]:py-3 cursor-pointer focus:outline-none"
         >
           <span className={`block h-1 rounded-full transition-colors duration-150
             ${step <= lead.followupStep
@@ -260,7 +261,7 @@ function LeadCard({
   const acao = !isOverlay && lead.funnelStage === 'venda' && !lead.closedAt ? (
       <button
         onClick={e => { e.stopPropagation(); onConclude?.() }}
-        className="flex-shrink-0 flex items-center gap-1.5 px-3 h-8 text-[12px] font-bold text-brand-fill-text bg-brand-fill hover:bg-brand-fill-hover rounded-full transition-all duration-150 active:scale-[0.97]"
+        className="flex-shrink-0 flex items-center gap-1.5 px-3 h-10 sm:h-8 text-[12px] font-bold text-brand-fill-text bg-brand-fill hover:bg-brand-fill-hover rounded-full transition-all duration-150 active:scale-[0.97]"
         title="Concluir a venda e registrar no faturamento"
       >
         <Trophy size={12} strokeWidth={1.8} />
@@ -269,7 +270,7 @@ function LeadCard({
     ) : (
       <button
         onClick={handleWhatsApp}
-        className="flex-shrink-0 flex items-center gap-1.5 px-2.5 h-8 text-[12.5px] font-semibold text-success rounded-full
+        className="flex-shrink-0 flex items-center gap-1.5 px-3 sm:px-2.5 h-10 sm:h-8 text-[12.5px] font-semibold text-success rounded-full
                    transition-colors duration-150 active:scale-[0.97]
                    hover:!bg-success hover:!text-[var(--grad-call-text,#0F1730)]
                    focus-visible:bg-success-bg focus:outline-none focus-visible:ring-2 focus-visible:ring-success/40"
@@ -396,7 +397,8 @@ function LeadCard({
         )}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5 min-w-0">
-            <p className="font-heading text-[14.5px] font-semibold text-t1 truncate leading-tight tracking-[-0.015em]">
+            {/* celular: o nome inteiro, em até duas linhas; no computador, uma linha */}
+            <p className="font-heading text-[14.5px] font-semibold text-t1 break-words line-clamp-2 sm:line-clamp-none sm:truncate leading-tight tracking-[-0.015em]">
               {displayName}
             </p>
             {lead.qualifiedAt && (
@@ -409,7 +411,7 @@ function LeadCard({
             )}
             <SinalDeFluxo quantos={lead.fluxosCount} />
           </div>
-          <p className="mt-0.5 text-[12px] text-t3 truncate">
+          <p className="mt-0.5 text-[12px] text-t3 break-words sm:truncate">
             {originMeta && (
               <originMeta.icon size={11} strokeWidth={1.6} className="inline-block align-[-1px] mr-1 text-t4" aria-label={originMeta.label} />
             )}
@@ -418,7 +420,7 @@ function LeadCard({
         </div>
         {lead.averageTicket ? (
           <div className="flex-shrink-0 text-right">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-t4 leading-none">VGV</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-t4 leading-none">VGV</p>
             <p className="mt-1 text-[13.5px] font-bold text-t1 tabular-nums leading-none">{formatCurrencyFull(lead.averageTicket)}</p>
           </div>
         ) : null}
@@ -563,16 +565,16 @@ function KanbanColumn({
           {/* O dinheiro da coluna: VGV em cima; embaixo, a comissão do
               corretor e (para o admin) a da Souza */}
           <div className="px-2 pt-2.5">
-            <p className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-t4">VGV</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-t4">VGV</p>
             <DinheiroVivo valor={totais.vgv} className="font-display text-[19px] font-bold text-t1 leading-tight tracking-[-0.02em]" />
             <div className={`mt-1.5 grid ${comissao.admin ? 'grid-cols-2' : 'grid-cols-1'} gap-2`}>
               <div className="min-w-0">
-                <p className="text-[10.5px] font-semibold uppercase tracking-[0.1em] text-success/80 truncate">{comissao.rotuloCorretor}</p>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-success/80 truncate">{comissao.rotuloCorretor}</p>
                 <DinheiroVivo valor={totais.corretor} ganho className="text-[13.5px] font-bold text-success leading-tight" />
               </div>
               {comissao.admin && (
                 <div className="min-w-0">
-                  <p className="text-[10.5px] font-semibold uppercase tracking-[0.1em] text-brand-text/80 truncate">Souza</p>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-brand-text/80 truncate">Souza</p>
                   <DinheiroVivo valor={totais.souza} ganho className="text-[13.5px] font-bold text-brand-text leading-tight" />
                 </div>
               )}
@@ -589,7 +591,7 @@ function KanbanColumn({
                   title={filtroAtrasadoAtivo
                     ? 'Mostrar todos os leads de novo'
                     : `${atrasados} com followup atrasado — mais de 24h sem contato (${riskPct}%). Clique para ver só eles.`}
-                  className={`kanban-atrasados inline-flex items-center gap-1 px-1.5 h-6 -ml-1.5 rounded-md text-[12px] font-semibold tabular-nums
+                  className={`kanban-atrasados inline-flex items-center gap-1 px-1.5 h-9 sm:h-6 -ml-1.5 rounded-md text-[12px] font-semibold tabular-nums
                     transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-error/40
                     ${filtroAtrasadoAtivo ? 'kanban-atrasados-ativo' : ''}`}
                 >
@@ -655,21 +657,23 @@ function Placar({ rotulo, valor, cor, fundo, destaque = false, foto, nota, titul
   titulo?: string
 }) {
   return (
-    <div className="flex-shrink-0 snap-start flex items-center gap-3 rounded-[14px] border border-line bg-surface pl-2.5 pr-4 py-2" title={titulo}>
+    // Celular (30/11/2026): grade de dois, sem o ícone — antes uma faixa que
+    // rolava e cortava o segundo número no meio ("R$ 2,7…").
+    <div className="min-w-0 sm:flex-shrink-0 flex items-center gap-2.5 sm:gap-3 rounded-[14px] border border-line bg-surface px-3 sm:pl-2.5 sm:pr-4 py-2" title={titulo}>
       {foto ? (
-        <FotoPerfil nome={foto.nome} url={foto.url} tamanho={36} />
+        <FotoPerfil nome={foto.nome} url={foto.url} tamanho={34} />
       ) : (
-        <span className="flex-shrink-0 w-9 h-9 rounded-[11px] flex items-center justify-center text-white" style={{ backgroundImage: fundo }} aria-hidden>
+        <span className="hidden sm:flex flex-shrink-0 w-9 h-9 rounded-[11px] items-center justify-center text-white" style={{ backgroundImage: fundo }} aria-hidden>
           <Sparkles size={16} strokeWidth={2} />
         </span>
       )}
       <div className="min-w-0">
-        <p className="text-[11.5px] font-medium text-t3 leading-tight truncate">
+        <p className="text-[11.5px] font-medium text-t3 leading-tight break-words sm:truncate">
           {rotulo}{nota && <span className="text-t4"> · {nota}</span>}
         </p>
         <span style={{ color: cor }}>
           <DinheiroVivo valor={valor} ganho={destaque}
-            className={`font-display ${destaque ? 'text-[21px]' : 'text-[19px]'} font-bold leading-tight tracking-[-0.02em]`} />
+            className={`font-display whitespace-nowrap ${destaque ? 'text-[17px] sm:text-[21px]' : 'text-[17px] sm:text-[19px]'} font-bold leading-tight tracking-[-0.02em]`} />
         </span>
       </div>
     </div>
@@ -969,7 +973,7 @@ export function LeadKanban({ leads, totalPorEtapa, onFiltrarAtrasado, filtroAtra
           5% do VGV − 3% ISS − 6% Simples (comissao.ts). */}
       <div className="flex items-center gap-x-3 gap-y-3 flex-wrap mb-4 px-1">
         {/* No celular os números correm numa faixa só, com rolagem lateral */}
-        <div className="flex items-stretch gap-2 max-w-full overflow-x-auto sm:flex-wrap sm:overflow-visible -mx-1 px-1 pb-1 sm:pb-0 snap-x">
+        <div className="w-full sm:w-auto grid grid-cols-2 gap-2 sm:flex sm:items-stretch sm:flex-wrap">
           {comissao.admin ? (
             <>
               <Placar rotulo="VGV" nota={`${resumo.ativos} leads em aberto`} valor={resumo.vgv} cor="var(--t1)"
@@ -1000,7 +1004,7 @@ export function LeadKanban({ leads, totalPorEtapa, onFiltrarAtrasado, filtroAtra
             onClick={() => setDense(!dense)}
             aria-pressed={dense}
             title={dense ? 'Mostrar contexto comercial nos cards' : 'Compactar cards'}
-            className={`flex items-center gap-1.5 text-[12.5px] font-medium px-2.5 h-8 rounded-lg transition-colors cursor-pointer
+            className={`flex items-center gap-1.5 text-[12.5px] font-medium px-2.5 h-10 sm:h-8 rounded-lg transition-colors cursor-pointer
               ${dense ? 'text-t1 bg-s2' : 'text-t3 hover:text-t1 hover:bg-s2'}`}
           >
             {dense ? <Rows2 size={13} strokeWidth={1.7} /> : <Rows3 size={13} strokeWidth={1.7} />}

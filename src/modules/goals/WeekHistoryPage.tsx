@@ -253,7 +253,7 @@ export function WeekHistoryPage() {
     >
       <Link
         to="/metas"
-        className="inline-flex items-center gap-1.5 text-xs text-t3 hover:text-t2 mb-6 transition-colors"
+        className="inline-flex items-center gap-1.5 min-h-10 sm:min-h-0 text-xs text-t3 hover:text-t2 mb-4 sm:mb-6 transition-colors"
       >
         <ArrowLeft size={12} /> Voltar para Metas
       </Link>

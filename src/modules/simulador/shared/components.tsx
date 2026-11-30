@@ -332,7 +332,7 @@ export function ToggleModo<T extends string>({ valor, onChange, opcoes }: {
           type="button"
           aria-pressed={valor === modo}
           onClick={() => onChange(modo)}
-          className={`px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+          className={`px-3 py-1.5 min-h-10 sm:min-h-0 whitespace-nowrap text-xs font-medium transition-colors cursor-pointer ${
             valor === modo
               ? 'bg-brand/15 text-brand'
               : 'bg-surface text-t3 hover:text-t1'

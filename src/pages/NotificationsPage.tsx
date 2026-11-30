@@ -148,7 +148,7 @@ function NotificationItem({
         </div>
 
         {n.body && (
-          <p className={`text-[13px] mt-0.5 ${n.type === 'broker_summary' ? 'whitespace-pre-line' : 'truncate'} ${naoLida ? 'text-t2' : 'text-t4'}`}>
+          <p className={`text-[13px] mt-0.5 ${n.type === 'broker_summary' ? 'whitespace-pre-line' : 'break-words sm:truncate'} ${naoLida ? 'text-t2' : 'text-t4'}`}>
             {n.body}
           </p>
         )}
@@ -331,8 +331,9 @@ export function NotificationsPage() {
           variante="pilula"
           fim={
             unreadCount > 0 ? (
-              <Button variant="secondary" onClick={handleMarkAll} className="gap-2 !text-xs">
-                <CheckCheck size={13} /> Marcar tudo como lido
+              // Celular: "Lidas" curto, para as abas caberem inteiras ao lado (30/11/2026)
+              <Button variant="secondary" onClick={handleMarkAll} className="gap-2 !text-xs whitespace-nowrap flex-shrink-0" aria-label="Marcar tudo como lido">
+                <CheckCheck size={13} /> <span className="hidden sm:inline">Marcar tudo como lido</span><span className="sm:hidden">Ler tudo</span>
               </Button>
             ) : undefined
           }

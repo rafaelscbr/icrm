@@ -83,7 +83,7 @@ function PropertiesDashboard({ properties }: { properties: Property[] }) {
 
       {byRegion.length > 0 && (
         <details className="group">
-          <summary className="inline-flex items-center gap-1.5 text-[13px] font-medium text-t3 hover:text-t1 cursor-pointer select-none list-none">
+          <summary className="inline-flex items-center gap-1.5 min-h-10 sm:min-h-0 text-[13px] font-medium text-t3 hover:text-t1 cursor-pointer select-none list-none">
             <MapPin size={13} aria-hidden /> Por região
             <span className="text-t4 group-open:hidden">· ver</span>
           </summary>
@@ -92,9 +92,10 @@ function PropertiesDashboard({ properties }: { properties: Property[] }) {
               const maxVgv = byRegion[0].vgv
               const barPct = maxVgv > 0 ? Math.round((regionVgv / maxVgv) * 100) : 0
               return (
-                <div key={region} className="flex items-center gap-3">
-                  <p className="w-36 shrink-0 text-[13px] text-t2 truncate">{region}</p>
-                  <div className="flex-1 h-1.5 bg-s2 rounded-full overflow-hidden">
+                // Celular: a região inteira em cima, a barra embaixo (30/11/2026)
+                <div key={region} className="flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-1.5">
+                  <p className="flex-1 min-w-0 sm:flex-none sm:w-36 sm:shrink-0 text-[13px] text-t2 break-words sm:truncate">{region}</p>
+                  <div className="order-last basis-full sm:order-none sm:basis-auto flex-1 h-1.5 bg-s2 rounded-full overflow-hidden">
                     <div className="h-full rounded-full bg-[var(--area,var(--info))]" style={{ width: `${barPct}%` }} />
                   </div>
                   <span className="text-[12.5px] tabular-nums text-t4 w-8 text-right">{count}</span>
@@ -279,7 +280,7 @@ export function PropertiesPage() {
                     </p>
                     <p className="text-xs text-t3">{TYPE_LABELS[p.type]} · {p.neighborhood}{p.city ? ` · ${p.city}` : ''}</p>
                     {p.address && (
-                      <p className="text-xs text-t4 mt-0.5 truncate">
+                      <p className="text-xs text-t4 mt-0.5 break-words">
                         {p.address}{p.complement ? `, ${p.complement}` : ''}
                       </p>
                     )}
@@ -315,7 +316,7 @@ export function PropertiesPage() {
                     </p>
                   )}
                   {p.notes && (
-                    <p className="text-xs text-t4 italic line-clamp-2">"{p.notes}"</p>
+                    <p className="text-xs text-t4 italic break-words">"{p.notes}"</p>
                   )}
 
                   {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- invólucro que só contém a propagação do clique — quem age são os botões dentro */}

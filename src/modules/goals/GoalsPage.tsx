@@ -381,7 +381,7 @@ function GoalCard({ goal, progress, onEdit, onDelete, onPause }: {
                       transition-all duration-200">
         <button
           onClick={onPause}
-          className="flex items-center gap-1.5 text-[11px] text-t4 hover:text-t2 px-2 py-1.5
+          className="flex items-center gap-1.5 text-[11px] text-t4 hover:text-t2 px-2 py-1.5 min-h-10 sm:min-h-0
                      rounded-lg hover:bg-s3/60 transition-colors cursor-pointer
                      focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/30"
         >
@@ -390,7 +390,7 @@ function GoalCard({ goal, progress, onEdit, onDelete, onPause }: {
         <button
           onClick={onEdit}
           aria-label={`Editar meta ${goal.name}`}
-          className="ml-auto w-8 h-8 flex items-center justify-center rounded-lg hover:bg-s3/70
+          className="ml-auto w-10 h-10 sm:w-8 sm:h-8 flex items-center justify-center rounded-lg hover:bg-s3/70
                      text-t4 hover:text-t2 transition-colors cursor-pointer
                      focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/30"
         >
@@ -399,7 +399,7 @@ function GoalCard({ goal, progress, onEdit, onDelete, onPause }: {
         <button
           onClick={onDelete}
           aria-label={`Excluir meta ${goal.name}`}
-          className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-error-bg
+          className="w-10 h-10 sm:w-8 sm:h-8 flex items-center justify-center rounded-lg hover:bg-error-bg
                      text-t4 hover:text-error transition-colors cursor-pointer
                      focus:outline-none focus-visible:ring-2 focus-visible:ring-error/30"
         >
@@ -444,7 +444,7 @@ function VisitasCard({ tasks, visitGoals, onEdit, onDelete, onPause }: {
                           focus-within:opacity-100 transition-opacity">
             <button
               onClick={() => onPause(principal.id)}
-              className="flex items-center gap-1.5 text-[11px] text-t4 hover:text-t2 px-2 py-1.5
+              className="flex items-center gap-1.5 text-[11px] text-t4 hover:text-t2 px-2 py-1.5 min-h-10 sm:min-h-0
                          rounded-lg hover:bg-s3/60 transition-colors cursor-pointer
                          focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/30"
             >
@@ -453,7 +453,7 @@ function VisitasCard({ tasks, visitGoals, onEdit, onDelete, onPause }: {
             <button
               onClick={() => onEdit(principal)}
               aria-label="Editar meta de atendimentos"
-              className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-s3/70
+              className="w-10 h-10 sm:w-8 sm:h-8 flex items-center justify-center rounded-lg hover:bg-s3/70
                          text-t4 hover:text-t2 transition-colors cursor-pointer
                          focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/30"
             >
@@ -510,7 +510,7 @@ function VisitasCard({ tasks, visitGoals, onEdit, onDelete, onPause }: {
           <button
             key={g.id}
             onClick={() => onDelete(g)}
-            className="flex items-center gap-1 text-[11px] text-t4 hover:text-error px-2 py-1.5
+            className="flex items-center gap-1 text-[11px] text-t4 hover:text-error px-2 py-1.5 min-h-10 sm:min-h-0
                        rounded-lg hover:bg-error-bg transition-colors cursor-pointer
                        focus:outline-none focus-visible:ring-2 focus-visible:ring-error/30"
           >
@@ -855,7 +855,7 @@ export function GoalsPage() {
                     <button
                       onClick={() => { setEditing(goal); setFormOpen(true) }}
                       aria-label={`Editar meta ${goal.name}`}
-                      className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-s3/70
+                      className="w-10 h-10 sm:w-8 sm:h-8 flex items-center justify-center rounded-lg hover:bg-s3/70
                                  text-t4 hover:text-t2 transition-colors cursor-pointer
                                  focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/30"
                     >
@@ -864,7 +864,7 @@ export function GoalsPage() {
                     <button
                       onClick={() => setDeleteTarget(goal)}
                       aria-label={`Excluir meta ${goal.name}`}
-                      className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-error-bg
+                      className="w-10 h-10 sm:w-8 sm:h-8 flex items-center justify-center rounded-lg hover:bg-error-bg
                                  text-t4 hover:text-error transition-colors cursor-pointer
                                  focus:outline-none focus-visible:ring-2 focus-visible:ring-error/30"
                     >
