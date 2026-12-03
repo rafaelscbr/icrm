@@ -188,9 +188,14 @@ describe('simulador aberto pelo lead', () => {
     expect(screen.getByLabelText('Empreendimento / Unidade')).toHaveValue('Greenview')
     // o 55 do país sai: o simulador trabalha com DDD + número
     expect(screen.getByLabelText('WhatsApp do cliente (opcional)')).toHaveValue('(47) 99999-0000')
-    // falta a porcentagem até as chaves: ainda não dá para salvar
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Salvar fluxo' })).toBeDisabled())
+    // falta a porcentagem até as chaves: ainda não dá para salvar. O botão fica
+    // tocável (no celular não há o "passar o mouse" com o motivo): o toque
+    // explica e não grava nada (03/12/2026).
+    const botao = screen.getByRole('button', { name: 'Salvar fluxo' })
+    await waitFor(() => expect(botao).toHaveAttribute('aria-disabled', 'true'))
     expect(screen.getByText('Fluxo novo, ainda não salvo')).toBeInTheDocument()
+    fireEvent.click(botao)
+    expect(salvar).not.toHaveBeenCalled()
   })
 
   it('editar um fluxo salvo grava a versão seguinte do MESMO fluxo, com os mesmos dados', async () => {
@@ -199,11 +204,13 @@ describe('simulador aberto pelo lead', () => {
     render(<SimuladorDoLead lead={lead} base={versao(2)} nomeSugerido="x" onClose={() => {}} onSalvo={onSalvo} />)
 
     const botao = await screen.findByRole('button', { name: 'Salvar versão 3' })
-    // nada mudou ainda: não cria versão repetida
-    await waitFor(() => expect(botao).toBeDisabled())
+    // nada mudou ainda: não cria versão repetida (o toque só avisa)
+    await waitFor(() => expect(botao).toHaveAttribute('aria-disabled', 'true'))
+    fireEvent.click(botao)
+    expect(salvar).not.toHaveBeenCalled()
 
     fireEvent.change(screen.getByLabelText('Nome do fluxo'), { target: { value: 'Opção 1 — entrada maior' } })
-    await waitFor(() => expect(botao).toBeEnabled())
+    await waitFor(() => expect(botao).toHaveAttribute('aria-disabled', 'false'))
     fireEvent.click(botao)
 
     await waitFor(() => expect(salvar).toHaveBeenCalledTimes(1))
@@ -217,7 +224,7 @@ describe('simulador aberto pelo lead', () => {
     expect(enviado.mensagem.length).toBeGreaterThan(20)
     await waitFor(() => expect(onSalvo).toHaveBeenCalledWith(versao(3)))
     // depois de salvar, a próxima gravação já é a versão 4
-    expect(await screen.findByRole('button', { name: 'Salvar versão 4' })).toBeDisabled()
+    expect(await screen.findByRole('button', { name: 'Salvar versão 4' })).toHaveAttribute('aria-disabled', 'true')
   })
 
   it('"salvar e marcar como enviado" grava e só então registra o envio', async () => {
@@ -238,12 +245,12 @@ describe('simulador aberto pelo lead', () => {
     render(<SimuladorDoLead lead={lead} base={versao(2)} nomeSugerido="x" onClose={() => {}} onSalvo={onSalvo} />)
     fireEvent.change(screen.getByLabelText('Nome do fluxo'), { target: { value: 'Outro nome' } })
     const botao = await screen.findByRole('button', { name: 'Salvar versão 3' })
-    await waitFor(() => expect(botao).toBeEnabled())
+    await waitFor(() => expect(botao).toHaveAttribute('aria-disabled', 'false'))
     fireEvent.click(botao)
     await waitFor(() => expect(salvar).toHaveBeenCalled())
     expect(onSalvo).not.toHaveBeenCalled()
     expect(screen.getByText(/Alterações não salvas/)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Salvar versão 3' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Salvar versão 3' })).toHaveAttribute('aria-disabled', 'false')
   })
 
   it('sair com alteração não salva pede confirmação', async () => {

@@ -1,7 +1,6 @@
 import { useState, useRef, useCallback, useEffect, Ref, ReactNode } from 'react'
-import { Download, AlertCircle, Image as ImageIcon, MessageSquareText, Plus, Trash2 } from 'lucide-react'
-import { toPng } from 'html-to-image'
-import toast from 'react-hot-toast'
+import { Download, AlertCircle, Image as ImageIcon, MessageSquareText, Plus, Trash2, Share2 } from 'lucide-react'
+import { useSalvarImagem } from '../../../hooks/useSalvarImagem'
 import { Input } from '../../../components/ui/Input'
 import { Select } from '../../../components/ui/Select'
 import { Button } from '../../../components/ui/Button'
@@ -470,27 +469,17 @@ export function PreviewColumn({ valido, slugBase, renderCard, mensagem, telefone
   telefone: string
 }) {
   const [visao, setVisao] = useState<VisaoPreview>('imagem')
-  const [exporting, setExporting] = useState(false)
   const cardRef = useRef<HTMLDivElement>(null)
   const acoes = useAcoesMensagem(mensagem, telefone)
+  // 03/12/2026: no celular abre a folha de compartilhar (Salvar imagem, WhatsApp);
+  // no computador baixa o PNG — ver lib/salvarImagem.ts
+  const imagem = useSalvarImagem()
 
-  const handleExport = useCallback(async () => {
-    if (!cardRef.current || !valido) return
-    setExporting(true)
-    try {
-      const slug = slugBase.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, '-') || 'simulacao'
-      const url  = await toPng(cardRef.current, { pixelRatio: 3, cacheBust: true })
-      const a    = document.createElement('a')
-      a.download = `${prefixoArquivo}-${slug}.png`
-      a.href = url
-      a.click()
-      toast.success('Proposta baixada com sucesso!')
-    } catch {
-      toast.error('Erro ao gerar imagem. Tente novamente.')
-    } finally {
-      setExporting(false)
-    }
-  }, [valido, slugBase, prefixoArquivo])
+  const handleExport = useCallback(() => {
+    if (!valido) return
+    const slug = slugBase.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, '-') || 'simulacao'
+    void imagem.salvar(cardRef.current, `${prefixoArquivo}-${slug}.png`)
+  }, [valido, slugBase, prefixoArquivo, imagem])
 
   return (
     <div className="flex flex-col items-center gap-4 xl:sticky xl:top-6">
@@ -517,16 +506,23 @@ export function PreviewColumn({ valido, slugBase, renderCard, mensagem, telefone
 
       {visao === 'imagem' ? (
         <>
-          <Button
-            variant="primary"
-            size="lg"
-            onClick={handleExport}
-            disabled={!valido || exporting}
-            className="w-full"
-          >
-            <Download size={16} />
-            {exporting ? 'Gerando imagem…' : 'Baixar proposta (PNG)'}
-          </Button>
+          {imagem.pendente ? (
+            // O iPhone pediu um toque novo para abrir a folha: a imagem já está pronta.
+            <Button variant="primary" size="lg" onClick={() => void imagem.tocarDeNovo()} className="w-full">
+              <Share2 size={16} /> Imagem pronta — toque para salvar ou enviar
+            </Button>
+          ) : (
+            <Button
+              variant="primary"
+              size="lg"
+              onClick={handleExport}
+              disabled={!valido || imagem.gerando}
+              className="w-full"
+            >
+              {imagem.celular ? <Share2 size={16} /> : <Download size={16} />}
+              {imagem.gerando ? 'Gerando imagem…' : imagem.celular ? 'Salvar ou enviar a proposta' : 'Baixar proposta (PNG)'}
+            </Button>
+          )}
           <div className="grid grid-cols-2 gap-2 w-full">
             <BotaoCopiar copiado={acoes.copiado} onClick={acoes.copiar} disabled={!valido} />
             <BotaoWhatsApp comNumero={acoes.comNumero} telefone={telefone} onClick={acoes.abrir} disabled={!valido} />
@@ -541,7 +537,9 @@ export function PreviewColumn({ valido, slugBase, renderCard, mensagem, telefone
 
       <p className="text-t4 text-xs text-center leading-relaxed">
         O WhatsApp abre com o texto na caixa de mensagem — você revisa e envia.
-        Para mandar a imagem junto, baixe o PNG e anexe na mesma conversa.
+        {imagem.celular
+          ? 'Para mandar a imagem junto, toque em "Salvar ou enviar" e escolha Salvar imagem ou o WhatsApp.'
+          : 'Para mandar a imagem junto, baixe o PNG e anexe na mesma conversa.'}
       </p>
     </div>
   )

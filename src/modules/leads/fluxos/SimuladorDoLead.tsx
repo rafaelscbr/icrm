@@ -108,7 +108,14 @@ export function SimuladorDoLead({ lead, base, nomeSugerido, onClose, onSalvo }: 
   const jaEnviado = !!atual?.enviadoEm && !sujo
 
   async function gravar(enviar: boolean) {
-    if (!relato || !valido || !nomeOk || salvando) return
+    if (salvando) return
+    // 03/12/2026: antes estas saídas eram mudas — o botão "Salvar simulação no
+    // lead", na tela do financiamento, não fazia nada quando o FLUXO não estava
+    // completo, e a pessoa achava que o sistema não salvava.
+    if (!relato || !valido) { toast.error('Complete a simulação de fluxo para salvar — a conta ainda não fecha'); return }
+    if (!nomeOk) { toast.error('Dê um nome ao fluxo para salvar'); return }
+    if (!enviar && !precisaSalvar && atual) { toast.success(`Nada mudou: a versão ${atual.versao} já está salva`); return }
+    if (enviar && jaEnviado && atual) { toast.success(`A versão ${atual.versao} já foi marcada como enviada`); return }
     setSalvando(enviar ? 'enviar' : 'salvar')
     try {
       let f = atual
@@ -201,14 +208,19 @@ export function SimuladorDoLead({ lead, base, nomeSugerido, onClose, onSalvo }: 
 
           <TrocaDeSimulador valor={tela} onChange={trocarTela} />
 
-          <div className="flex items-center gap-2 flex-shrink-0">
+          {/* celular: os dois botões dividem a linha inteira — antes o segundo
+              saía cortado pela borda da tela (03/12/2026) */}
+          <div className="w-full sm:w-auto flex items-center gap-2 sm:flex-shrink-0">
             <button
               type="button"
               onClick={() => void gravar(false)}
-              disabled={!valido || !nomeOk || !precisaSalvar || !!salvando}
+              // Tocável mesmo quando não dá para salvar: no celular não existe o
+              // "passar o mouse" que mostrava o motivo; o toque mostra (gravar).
+              disabled={!!salvando}
+              aria-disabled={!valido || !nomeOk || !precisaSalvar}
               title={!valido ? 'Preencha a simulação para salvar' : !nomeOk ? 'Dê um nome ao fluxo' : !precisaSalvar ? 'Nada mudou desde a última versão salva' : undefined}
-              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-[10px] bg-brand-fill text-brand-fill-text hover:bg-brand-fill-hover
-                         text-[13.5px] font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-default
+              className="flex-1 sm:flex-none justify-center whitespace-nowrap inline-flex items-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-[10px] bg-brand-fill text-brand-fill-text hover:bg-brand-fill-hover
+                         text-[13.5px] font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-default aria-disabled:opacity-50
                          focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
             >
               {salvando === 'salvar' ? <Loader2 size={14} className="animate-spin" aria-hidden /> : <Save size={14} strokeWidth={2} aria-hidden />}
@@ -217,14 +229,17 @@ export function SimuladorDoLead({ lead, base, nomeSugerido, onClose, onSalvo }: 
             <button
               type="button"
               onClick={() => void gravar(true)}
-              disabled={!valido || !nomeOk || jaEnviado || !!salvando}
+              disabled={!!salvando}
+              aria-disabled={!valido || !nomeOk || jaEnviado}
+              aria-label={precisaSalvar ? 'Salvar e marcar como enviado' : 'Marcar como enviado'}
               title={jaEnviado ? 'Esta versão já foi marcada como enviada' : 'Grava a versão, se houver mudança, e registra o envio no histórico do lead'}
-              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-[10px] border border-line bg-surface text-t1 hover:bg-s2
-                         text-[13.5px] font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-default
+              className="flex-1 sm:flex-none justify-center whitespace-nowrap inline-flex items-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-[10px] border border-line bg-surface text-t1 hover:bg-s2
+                         text-[13.5px] font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-default aria-disabled:opacity-50
                          focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
             >
               {salvando === 'enviar' ? <Loader2 size={14} className="animate-spin" aria-hidden /> : <Send size={14} strokeWidth={1.9} aria-hidden />}
-              {precisaSalvar ? 'Salvar e marcar como enviado' : 'Marcar como enviado'}
+              <span className="hidden sm:inline">{precisaSalvar ? 'Salvar e marcar como enviado' : 'Marcar como enviado'}</span>
+              <span className="sm:hidden">{precisaSalvar ? 'Salvar e enviado' : 'Marcar enviado'}</span>
             </button>
           </div>
         </div>

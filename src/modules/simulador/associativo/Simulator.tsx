@@ -1,7 +1,6 @@
 import { useState, useRef, useCallback } from 'react'
-import { Download, AlertCircle, TrendingDown, Info, Image as ImageIcon, CalendarDays, MessageSquareText } from 'lucide-react'
-import { toPng } from 'html-to-image'
-import toast from 'react-hot-toast'
+import { Download, AlertCircle, TrendingDown, Info, Image as ImageIcon, CalendarDays, MessageSquareText, Share2 } from 'lucide-react'
+import { useSalvarImagem } from '../../../hooks/useSalvarImagem'
 import { Input } from '../../../components/ui/Input'
 import { Select } from '../../../components/ui/Select'
 import { Button } from '../../../components/ui/Button'
@@ -156,27 +155,17 @@ function PreviewAssociativo({ valido, slugBase, renderResumo, renderCompleto, me
   telefone: string
 }) {
   const [visao, setVisao] = useState<Visao>('resumo')
-  const [exporting, setExporting] = useState(false)
   const cardRef = useRef<HTMLDivElement>(null)
   const acoes = useAcoesMensagem(mensagem, telefone)
+  // 03/12/2026: no celular, folha de compartilhar (lib/salvarImagem.ts)
+  const imagem = useSalvarImagem()
+  const exporting = imagem.gerando
 
-  const handleExport = useCallback(async () => {
-    if (!cardRef.current || !valido || visao === 'texto') return
-    setExporting(true)
-    try {
-      const slug = slugBase.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, '-') || 'simulacao'
-      const url  = await toPng(cardRef.current, { pixelRatio: visao === 'resumo' ? 3 : 2, cacheBust: true })
-      const a    = document.createElement('a')
-      a.download = `associativo-${visao}-${slug}.png`
-      a.href = url
-      a.click()
-      toast.success('Proposta baixada com sucesso!')
-    } catch {
-      toast.error('Erro ao gerar imagem. Tente novamente.')
-    } finally {
-      setExporting(false)
-    }
-  }, [valido, slugBase, visao])
+  const handleExport = useCallback(() => {
+    if (!valido || visao === 'texto') return
+    const slug = slugBase.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, '-') || 'simulacao'
+    void imagem.salvar(cardRef.current, `associativo-${visao}-${slug}.png`, visao === 'resumo' ? 3 : 2)
+  }, [valido, slugBase, visao, imagem])
 
   return (
     <div className="flex flex-col items-center gap-4 xl:sticky xl:top-6">
@@ -202,18 +191,26 @@ function PreviewAssociativo({ valido, slugBase, renderResumo, renderCompleto, me
 
       {visao !== 'texto' ? (
         <>
-          <Button
-            variant="primary"
-            size="lg"
-            onClick={handleExport}
-            disabled={!valido || exporting}
-            className="w-full"
-          >
-            <Download size={16} />
-            {exporting
-              ? 'Gerando imagem…'
-              : visao === 'resumo' ? 'Baixar resumo (PNG)' : 'Baixar mês a mês (PNG)'}
-          </Button>
+          {imagem.pendente ? (
+            <Button variant="primary" size="lg" onClick={() => void imagem.tocarDeNovo()} className="w-full">
+              <Share2 size={16} /> Imagem pronta — toque para salvar ou enviar
+            </Button>
+          ) : (
+            <Button
+              variant="primary"
+              size="lg"
+              onClick={handleExport}
+              disabled={!valido || exporting}
+              className="w-full"
+            >
+              {imagem.celular ? <Share2 size={16} /> : <Download size={16} />}
+              {exporting
+                ? 'Gerando imagem…'
+                : imagem.celular
+                  ? (visao === 'resumo' ? 'Salvar ou enviar o resumo' : 'Salvar ou enviar o mês a mês')
+                  : (visao === 'resumo' ? 'Baixar resumo (PNG)' : 'Baixar mês a mês (PNG)')}
+            </Button>
+          )}
           <div className="grid grid-cols-2 gap-2 w-full">
             <BotaoCopiar copiado={acoes.copiado} onClick={acoes.copiar} disabled={!valido} />
             <BotaoWhatsApp comNumero={acoes.comNumero} telefone={telefone} onClick={acoes.abrir} disabled={!valido} />
