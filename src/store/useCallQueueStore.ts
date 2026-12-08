@@ -15,7 +15,7 @@ import { supabase } from '../lib/supabase'
 import { getCurrentUserId } from '../lib/auth'
 import { abrirWhatsApp } from '../lib/formatters'
 import type {
-  CallQueueLead, CallOutcome, CallQueueStatus, CallLogEntry, CallBoardCard,
+  CallQueueLead, CallOutcome, CallQueueStatus, CallLogEntry, CallBoardCard, LeadFunnelStage,
 } from '../types'
 
 /** Contadores do corretor logado — alimentam a meta de 10 ligações/dia. */
@@ -38,6 +38,19 @@ function inicioDaSemana(): string {
 }
 function inicioDoMes(): string {
   const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1).toISOString()
+}
+
+/** O que `transfer_call_lead_to_funnel` devolve (migração 117). */
+export interface ResultadoTransferencia {
+  leadId:        string
+  /** true = o lead que já existia voltou ao funil; false = nasceu um lead novo */
+  reaproveitado: boolean
+  /** etapa em que o lead reaproveitado estava (null para lead novo) */
+  etapaAnterior: LeadFunnelStage | null
+  /** o lead reaproveitado estava descartado */
+  descartado:    boolean
+  /** etapa em que o lead ficou */
+  etapa:         LeadFunnelStage
 }
 
 interface CallQueueState {
@@ -78,8 +91,11 @@ interface CallQueueState {
    * interesse" espera passagem de bastão. Sem isso, marcar interesse e sair da
    * tela deixaria o lead preso: ele não volta pela fila (de propósito) e não
    * teria outra porta de saída.
+   *
+   * Desde a migração 117 o banco reaproveita o lead que já existe com o
+   * telefone (em aberto ou descartado) em vez de abrir um segundo cartão.
    */
-  transferir:   (opts?: { queueId?: string; ticket?: number; notes?: string; productName?: string; unitId?: string }) => Promise<string>
+  transferir:   (opts?: { queueId?: string; ticket?: number; notes?: string; productName?: string; unitId?: string }) => Promise<ResultadoTransferencia>
   limpar:       () => void
   carregarContadores: () => Promise<void>
   /**
@@ -273,7 +289,7 @@ export const useCallQueueStore = create<CallQueueState>((set, get) => ({
 
     // Só limpa a mão do corretor se foi o lead dele que saiu.
     if (atual?.id === queueId) set({ atual: null, logAtual: null })
-    return (data as { leadId: string }).leadId
+    return data as ResultadoTransferencia
   },
 
   /**

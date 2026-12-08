@@ -26,6 +26,10 @@ import toast from 'react-hot-toast'
  * Campanha ligada à carteira (migração 110): o produto vem dela e o corretor
  * só confirma — ou troca — a tipologia que o cliente quer. O VGV é o preço da
  * tabela, gravado pelo banco; não há ticket para digitar.
+ *
+ * Lead que já existe (migração 117): o banco reaproveita o cartão que já tem
+ * o telefone — em aberto ou descartado — em vez de abrir outro. O histórico
+ * fica num lugar só; a tela só avisa o que vai acontecer e o que aconteceu.
  */
 
 /** O mínimo que a transferência precisa saber — atendido pelo lead na mão do
@@ -79,8 +83,9 @@ export function TransferCallLeadPanel({ isOpen, onClose, lead, campaign, onDone 
     if (campaign.developmentUnitId) void carregarCarteira()
   }, [isOpen, campaign, lead, carregarCarteira])
 
-  // Mesmo telefone já no funil: não bloqueia (pode ser reentrada legítima),
-  // mas quem transfere precisa saber antes de criar uma segunda entrada.
+  // Mesmo telefone já no meu funil: o banco reaproveita esse lead. Lead de
+  // colega ou descartado a lista local nem sempre enxerga — o banco decide e o
+  // aviso de sucesso conta o que foi feito.
   const duplicado = leads.find(l =>
     l.phone.replace(/\D/g, '') === lead.phone.replace(/\D/g, '') && !l.discardedAt)
 
@@ -90,7 +95,7 @@ export function TransferCallLeadPanel({ isOpen, onClose, lead, campaign, onDone 
   async function handleTransfer() {
     setSalvando(true)
     try {
-      const leadId = await transferir(pelaCarteira
+      const r = await transferir(pelaCarteira
         ? { queueId: lead.id, notes: notas.trim() || undefined, unitId: unitId || undefined }
         : {
             queueId:     lead.id,
@@ -99,9 +104,16 @@ export function TransferCallLeadPanel({ isOpen, onClose, lead, campaign, onDone 
             productName: produto.trim() || undefined,
           })
       await loadLeads()
-      toast.success(`${lead.name} entrou no funil em Atendimento`)
+      const etapa = STAGE_THEME[r.etapa]?.label ?? 'Atendimento'
+      toast.success(
+        !r.reaproveitado ? `${lead.name} entrou no funil em ${etapa}`
+        : r.descartado   ? `${lead.name} voltou do descarte para ${etapa}, com todo o histórico`
+        : r.etapaAnterior === r.etapa
+          ? `${lead.name} já estava no funil em ${etapa} — as ligações foram para o histórico`
+          : `${lead.name} foi para ${etapa}, no mesmo lead`
+      )
       onClose()
-      onDone?.(leadId)
+      onDone?.(r.leadId)
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Falha ao transferir para o funil')
     } finally {
@@ -176,9 +188,9 @@ export function TransferCallLeadPanel({ isOpen, onClose, lead, campaign, onDone 
           >
             <AlertTriangle size={14} strokeWidth={1.6} className="text-warning shrink-0 mt-0.5" aria-hidden />
             <p className="text-[13px] text-warning">
-              Já existe um lead com este telefone no funil, em
+              Este telefone já está no funil, em
               {' '}<span className="font-semibold">{STAGE_THEME[duplicado.funnelStage].label}</span>.
-              Transferir cria uma segunda entrada.
+              A transferência usa esse mesmo lead — não abre outro.
             </p>
           </div>
         )}
@@ -268,8 +280,9 @@ export function TransferCallLeadPanel({ isOpen, onClose, lead, campaign, onDone 
         </div>
 
         <Dica>
-          Cada ligação registrada vira uma interação no lead novo, com a data original —
-          quem receber no funil já enxerga tudo que foi tentado.
+          Cada ligação registrada vira uma interação no lead, com a data original. Se o
+          telefone já tem lead no sistema (mesmo descartado), ele volta ao funil com todo o
+          histórico — não nasce um segundo.
         </Dica>
       </div>
     </SidePanel>
