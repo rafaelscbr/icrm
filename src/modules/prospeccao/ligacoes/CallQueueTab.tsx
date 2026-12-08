@@ -17,6 +17,7 @@ import {
 import type { CallCampaign, CallOutcome, CallBoardCard } from '../../../types'
 import toast from 'react-hot-toast'
 import { CorretorComFoto } from '../../../components/shared/CorretorComFoto'
+import { ContextoDoLeadDiscador } from './ContextoDoLead'
 
 /**
  * O discador — a tela onde o trabalho acontece.
@@ -215,6 +216,9 @@ export function CallQueueTab({ campaign }: Props) {
               )}
             </div>
           </div>
+
+          {/* Quem é no funil — antes de ligar (migração 118) */}
+          {atual.lead && <ContextoDoLeadDiscador lead={atual.lead} />}
 
           {/* Histórico */}
           {atual.historico.length > 0 && (

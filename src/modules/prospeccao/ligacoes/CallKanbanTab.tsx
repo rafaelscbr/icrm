@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Loader2, RefreshCw, Clock, Lock, ArrowUpRight, Users, PhoneCall } from 'lucide-react'
 import { TransferCallLeadPanel } from './TransferCallLeadPanel'
+import { ContextoDoLeadCartao } from './ContextoDoLead'
 import { IconeTom, Dica, Chip, TOM } from './Primitivas'
 import { useCallCampaignsStore } from '../../../store/useCallCampaignsStore'
 import { useCallQueueStore } from '../../../store/useCallQueueStore'
@@ -259,6 +260,9 @@ function Cartao({ card, nomeDe, onTransferir, onFalarAgora, pegando }: {
           </span>
         )}
       </div>
+
+      {/* Quem é no funil: descarte e o que declarou (migração 118) */}
+      {card.lead && <ContextoDoLeadCartao lead={card.lead} />}
 
       {desfecho && (
         <div className="flex items-center gap-1.5 min-w-0">

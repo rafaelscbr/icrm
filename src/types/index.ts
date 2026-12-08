@@ -853,7 +853,41 @@ export interface CallQueueLead {
   claimedUntil?: string
   lastTouchAt?:  string
   perfil?:       BaseLeadProfile
+  /** o lead do funil por trás do contato (migração 118) — null se nunca entrou */
+  lead?:         CallLeadContexto | null
   historico:     CallLogEntry[]
+}
+
+/** Uma resposta do formulário, já na leitura da régua (`lead_declared`). */
+export interface CallLeadPerfilItem {
+  campo:    'renda' | 'entrada' | 'objetivo' | 'prazo' | 'fgts' | 'tipologia'
+  valor:    string
+  min?:     number | null
+  max?:     number | null
+  semPlano: boolean
+}
+
+/**
+ * Quem é o contato da fila no funil — o que o corretor precisa saber ANTES
+ * de ligar (migração 118). Vem do banco já escolhido: o lead em aberto, senão
+ * o descarte mais recente, senão a venda. Chega mesmo quando o lead é de
+ * outro corretor, porque a RPC da fila já checou a campanha.
+ */
+export interface CallLeadContexto {
+  leadId:         string
+  situacao:       'aberto' | 'descartado' | 'ganho'
+  etapa:          LeadFunnelStage
+  motivo?:        string | null
+  motivoLabel?:   string | null
+  descartadoEm?:  string | null
+  corretorId?:    string | null
+  corretor?:      string | null
+  produto?:       string | null
+  entrouEm:       string
+  ultimoContato?: string | null
+  /** quantos leads o telefone já teve no funil */
+  leads:          number
+  perfil:         CallLeadPerfilItem[]
 }
 
 /** Cartão do kanban — versão enxuta, sem histórico. */
@@ -872,6 +906,8 @@ export interface CallBoardCard {
   claimedBy?:     string
   claimedUntil?:  string
   transferredToLeadId?: string
+  /** só vem no quadro, para quem participa da campanha (migração 118) */
+  lead?:          CallLeadContexto | null
 }
 
 export interface CallBoard {
