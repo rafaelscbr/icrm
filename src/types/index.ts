@@ -867,6 +867,14 @@ export interface CallLeadPerfilItem {
   semPlano: boolean
 }
 
+/** Um corretor que já falou com o contato: toques somados de todas as passagens. */
+export interface CallLeadFalou {
+  id:     string
+  nome:   string
+  toques: number
+  ultimo: string
+}
+
 /**
  * Quem é o contato da fila no funil — o que o corretor precisa saber ANTES
  * de ligar (migração 118). Vem do banco já escolhido: o lead em aberto, senão
@@ -880,6 +888,11 @@ export interface CallLeadContexto {
   motivo?:        string | null
   motivoLabel?:   string | null
   descartadoEm?:  string | null
+  /** quem clicou em descartar — nem sempre o dono do lead (119) */
+  descartadoPorId?: string | null
+  descartadoPor?:   string | null
+  /** com quem da equipe já falou, o mais recente primeiro (119) */
+  falaram:        CallLeadFalou[]
   corretorId?:    string | null
   corretor?:      string | null
   produto?:       string | null
